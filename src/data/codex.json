@@ -132,7 +132,7 @@
         "❧ Contributing to Hawk, an evaluation platform now used by the UK AI Security Institute and the EU AI Office.",
         "❧ Deployed and audited its AWS infrastructure end-to-end, and found and fixed several cross-tenant security issues with least-privilege patches.",
         "❧ Built adversarial attack scenarios for LinuxArena, one of the largest AI control evaluation frameworks to date.",
-        "❧ Audited 10 AI research experiments for sabotage and evaluation-integrity failures, delivering code-cited findings for each."
+        "❧ Audited AI research experiments for sabotage and evaluation-integrity failures, delivering code-cited findings for each."
       ]
     },
     {

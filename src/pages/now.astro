@@ -1,13 +1,14 @@
 ---
 /**
  * now.astro — The Observatory
- * Placeholder while the living field report gets written.
- * Prior section scaffold (Building / Reading / Thinking) archived in now.drafts.md.
+ * Living field report. Content lives in src/data/now.json (sections → items).
+ * Old placeholder copy archived in now.drafts.md.
  */
 import Layout from '@/layouts/Layout.astro';
+import ProseText from '@/components/ProseText.astro';
 import nowData from '@/data/now.json';
 
-const { lastUpdated, status, intro, note } = nowData;
+const { lastUpdated, intro, sections, reading } = nowData;
 ---
 
 <Layout
@@ -27,14 +28,23 @@ const { lastUpdated, status, intro, note } = nowData;
       <span class="heading-rule max-w-[6rem] mt-4"></span>
     </div>
 
-    <!-- In-progress panel -->
-    <div class="workshop-placeholder scroll-reveal">
-      <div class="workshop-wax-stamp" aria-hidden="true">
-        <span set:html={status.replace(' ', '<br/>')} />
-      </div>
+    <!-- Sections -->
+    {sections.map((section) => (
+      <section class="scroll-reveal">
+        <h2 class="section-label text-xs mb-5">{section.heading}</h2>
+        <ul class="now-list">
+          {section.items.map((item) => (
+            <li>
+              <span class="now-item-title">{item.title}.</span>{" "}
+              <ProseText text={item.text} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 
-      <p class="workshop-placeholder-text">{note}</p>
-    </div>
+    <!-- Reading -->
+    <p class="now-reading scroll-reveal"><ProseText text={reading} /></p>
 
     <!-- Closing ornament -->
     <div class="text-center py-4 scroll-reveal">
@@ -48,53 +58,41 @@ const { lastUpdated, status, intro, note } = nowData;
 </Layout>
 
 <style>
-  .workshop-placeholder {
-    position: relative;
-    border: 1px solid rgba(139, 105, 20, 0.25);
-    background: rgba(234, 217, 184, 0.18);
-    box-shadow: inset 0 0 0 3px rgba(245, 236, 215, 0.5);
-    padding: 2rem 1.75rem;
-    padding-right: 5.5rem;
-    overflow: hidden;
-  }
-
-  .workshop-placeholder-text {
-    font-family: 'Crimson Text', serif;
-    font-style: italic;
-    font-size: 1rem;
-    line-height: 1.8;
-    color: #7C6A4E;
-    max-width: 34ch;
-  }
-
-  .workshop-wax-stamp {
-    position: absolute;
-    top: 1.25rem;
-    right: 1.25rem;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #8B3a3a 0%, #6B1515 70%, #4a0f0f 100%);
+  .now-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(107, 21, 21, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.1);
-    opacity: 0.82;
+    flex-direction: column;
+    gap: 1.1rem;
   }
 
-  .workshop-wax-stamp span {
-    font-family: 'Cinzel', serif;
-    font-size: 0.38rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(245, 236, 215, 0.9);
-    text-align: center;
-    line-height: 1.4;
+  .now-list li {
+    position: relative;
+    padding-left: 1.4rem;
+    font-family: "Crimson Text", serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #1C1208;
   }
 
-  @media (max-width: 480px) {
-    .workshop-placeholder { padding-right: 1.75rem; }
-    .workshop-wax-stamp { position: static; margin-bottom: 1rem; }
-    .workshop-placeholder-text { max-width: none; }
+  .now-list li::before {
+    content: "❧";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #8B6914;
+    opacity: 0.7;
+  }
+
+  .now-item-title {
+    font-weight: 600;
+    color: #1C1208;
+  }
+
+  .now-reading {
+    font-family: "Crimson Text", serif;
+    font-style: italic;
+    color: #7C6A4E;
   }
 </style>

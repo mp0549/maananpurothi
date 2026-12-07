@@ -2,7 +2,7 @@
   "destinations": [
     {
       "label": "Biographical Notes",
-      "desc": "The person behind the work. Background, guiding interests, and where I'm headed next.",
+      "desc": "Who I am and how I ended up doing what I do.",
       "path": "about/",
       "x": "17%",
       "y": "57%",
@@ -20,7 +20,7 @@
     },
     {
       "label": "The Garden",
-      "desc": "A space for thinking out loud. Notes, ideas, and works in progress; currently just seeds.",
+      "desc": "Notes, half-formed ideas, and what I'm reading.",
       "path": "garden/",
       "x": "27%",
       "y": "75%",
@@ -29,7 +29,7 @@
     },
     {
       "label": "The Workshop",
-      "desc": "What I'm currently building, reading, and thinking about.",
+      "desc": "What I'm working on and thinking about right now.",
       "path": "now/",
       "x": "70%",
       "y": "29%",
@@ -38,7 +38,7 @@
     },
     {
       "label": "Credentials",
-      "desc": "Check out my LinkedIn",
+      "desc": "Check out my LinkedIn.",
       "href": "https://linkedin.com/in/maananpurothi",
       "x": "68%",
       "y": "67%",

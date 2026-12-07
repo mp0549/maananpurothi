@@ -1,6 +1,45 @@
 {
-  "lastUpdated": "July 2026",
-  "status": "In Progress",
-  "intro": "A running log of what I'm building, reading, and turning over — still being set up.",
-  "note": "Coming soon. In the meantime, the About page covers what I'm working on now, and the Garden has what I'm reading."
+  "lastUpdated": "December 2026",
+  "intro": "What I'm spending my time on right now. I update it when something changes.",
+  "sections": [
+    {
+      "heading": "Working on",
+      "items": [
+        {
+          "title": "SaferAI",
+          "text": "I'm a contract research engineer, building on their Inspect eval suite and leading the build-out of their CI/CD pipelines from scratch. I also sit in on strategy."
+        },
+        {
+          "title": "WAISI",
+          "text": "As tech lead I run our technical programs: the intro tech fellowship and Scholars. I'm facilitating cohorts in both, helping rewrite the intro curriculum (session materials included), and overseeing six technical projects. Two of those I mentor directly: a replication of \"Evaluating Low-Probability No-CoT Actions in Models\" and a research engineering project."
+        },
+        {
+          "title": "GDG",
+          "text": "I run the Madison chapter with a team of ten, and I've been steering it toward career exploration and advising. I'm also planning the next [CheeseHacks](https://cheesehacks.org/2027/)."
+        }
+      ]
+    },
+    {
+      "heading": "Thinking about",
+      "items": [
+        {
+          "title": "Where I'm actually useful",
+          "text": "Engineering is my comparative advantage, but I'm not sure it's where I'd have the most impact. Right now I'm looking at governance work in California, which I think is probably super high-impact and tractable at the moment, and trying to figure out exactly where I'd be most useful there."
+        },
+        {
+          "title": "Technical work worth doing",
+          "text": "If I stay on the engineering side, which problems is my background actually suited for?"
+        },
+        {
+          "title": "Career pipelines in AI safety",
+          "text": "They're confusing, especially for people just starting out. I spend a lot of time advising newer WAISI members on this, and I'd like to work on it."
+        },
+        {
+          "title": "The gap between policy and the labs",
+          "text": "People working on policy in DC often don't have a clear picture of what's happening inside the labs, or the technical background to reason about it. Meanwhile, people in SF aren't always tracking what's happening in governance, and should be adjusting their work around it."
+        }
+      ]
+    }
+  ],
+  "reading": "What I'm reading lives in [the Garden](/garden)."
 }

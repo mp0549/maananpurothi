@@ -1,18 +1,29 @@
 {
   "eyebrow": "The Archives",
   "name": "Maanan Purothi",
-  "roles": "Engineer · Researcher · Data Scientist",
-  "bio": "hi! I'm Maanan Purothi, a third year student at the University of Wisconsin-Madison, studying Computer Science and Statistics. I'm the president of [GDG|Google Developer Groups](https://gdg.community.dev/gdg-madison/), a member of the technical team in [WAISI|Wisconsin AI Safety Initiative](https://waisi.org), and a directed study researcher at the [UW Graphics Lab|Co-authoring a paper on visualization guideline creation!].\n\nI love following interesting questions wherever they lead. That has taken me through software, startups, research, and several other rabbit holes. Rather than a [portfolio](https://mp0549.github.io/my-portfolio/), I want this website to be a place to capture the ideas, projects, and experiments that don't really belong on one.\n\nOver the summer, I worked with Equistamp(https://equistamp.com) as a contractor on their projects with METR(https://metr.org) and [Redwood Research](https://redwoodresearch.org). I also continued research and various [side projects](/now). If you want to get in touch, feel free to reach out via email or [LinkedIn](https://linkedin.com/in/maananpurothi)!",
-  
+  "roles": "Engineer · Researcher · Generalist",
+  "bio": "hi! I'm Maanan Purothi, a third year student at the University of Wisconsin-Madison, studying Computer Science and Statistics. I'm the president of [GDG|Google Developer Groups](https://gdg.community.dev/gdg-madison/), technical lead at [WAISI|Wisconsin AI Safety Initiative](https://waisi.org), and a directed study researcher at the [UW Graphics Lab|Co-authoring a paper on visualization guideline creation!].\n\nRight now I'm a contract Research Engineer at [SaferAI](https://www.safer-ai.org/), where I work on their Inspect eval suite and lead the build-out of their CI/CD pipelines from scratch. This past summer I contracted with [Equistamp](https://equistamp.com) on projects for [METR](https://metr.org) and [Redwood Research](https://redwoodresearch.org). If something here interests you, find me on [LinkedIn](https://linkedin.com/in/maananpurothi). I'm always happy to chat.",
   "invite": {
     "hint": "try this out",
     "main": "I solemnly swear that I am up to something good.",
     "sub": "— unfold the map —"
   },
   "connect": [
-    { "href": "https://github.com/mp0549", "label": "GitHub", "external": true },
-    { "href": "https://linkedin.com/in/maananpurothi", "label": "LinkedIn", "external": true },
-    { "href": "mailto:contactmaanan@gmail.com", "label": "Email", "external": false }
+    {
+      "href": "https://github.com/mp0549",
+      "label": "GitHub",
+      "external": true
+    },
+    {
+      "href": "https://linkedin.com/in/maananpurothi",
+      "label": "LinkedIn",
+      "external": true
+    },
+    {
+      "href": "mailto:contactmaanan@gmail.com",
+      "label": "Email",
+      "external": false
+    }
   ],
   "signoff": "thanks for stopping by",
   "copyright": "The Archives"

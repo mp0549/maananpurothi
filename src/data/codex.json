@@ -3,68 +3,142 @@
     {
       "title": "Influence Proxy Dashboard",
       "dateRange": "March 2026",
-      "description": "Fine-tuning usually hands you a model with no way to ask why. This lets you fine-tune something and then trace its behavior back to the specific training examples that caused it.",
+      "description": "A tool for fine-tuning a model and then tracing its behavior back to the training examples that caused it.",
       "detail": "A full-stack research tool for auditable fine-tuning: researchers train a model and see which training examples shaped its behavior.\n\n• Computed influence scores live during training using gradient dot products, requiring no checkpoint storage\n• Ran serverless A100 GPU jobs on Modal with async status updates streamed to the frontend in real time\n• Visualized per-example influence as animated heatmaps and ranked leaderboards for data auditing\n• Designed the full job pipeline from data upload through fine-tuning to score delivery via Supabase Realtime",
       "links": [
-        { "label": "GitHub", "href": "https://github.com/LCodingX/generalization-bet" },
-        { "label": "Live Demo", "href": "https://frontend-tau-seven-58.vercel.app/runs" }
+        {
+          "label": "GitHub",
+          "href": "https://github.com/LCodingX/generalization-bet"
+        },
+        {
+          "label": "Live Demo",
+          "href": "https://frontend-tau-seven-58.vercel.app/runs"
+        }
       ],
-      "tags": ["AI/ML", "Research", "HCI"],
+      "tags": [
+        "AI/ML",
+        "Research",
+        "HCI"
+      ],
       "rotation": -0.6,
-      "categories": ["Pinned", "Research", "Engineering"]
+      "categories": [
+        "Pinned",
+        "Research",
+        "Engineering"
+      ]
     },
     {
       "title": "President @ Google Developer Groups",
       "dateRange": "July 2025 – Present",
-      "description": "I run our campus chapter. Mostly this means finding people something worth showing up for, then making sure the thing actually happens.",
-      "detail": "President of the UW–Madison GDG on Campus chapter, leading growth strategy, event programming, and community engagement.\n\n• Organized developer workshops and advised on technical content and speaker engagement\n• Planned and ran a 430-person hackathon end-to-end, including sponsor coordination and event logistics\n• Recruited 500+ members through targeted outreach and event planning",
-      "links": [{ "label": "Org page", "href": "https://gdg.community.dev/gdg-on-campus-university-of-wisconsin-madison-madison-united-states/" }],
-      "tags": ["Community", "Consulting"],
+      "description": "I run our campus chapter with a team of ten. These days that mostly means career exploration and development events, and planning the next CheeseHacks.",
+      "detail": "President of the UW–Madison GDG on Campus chapter, leading growth strategy, event programming, and community engagement.\n\n• Organized developer workshops and advised on technical content and speaker engagement\n• Planned and ran a 430-person hackathon end-to-end, including sponsor coordination and event logistics\n• Recruited 500+ members through targeted outreach and event planning\n• Lead a 10-person team and set the chapter's focus on career exploration and advising\n• Build sponsor relationships and coordinate with the Dean's office, Careers, and Corporate Relations\n• Planning CheeseHacks 2027",
+      "links": [
+        {
+          "label": "Org page",
+          "href": "https://gdg.community.dev/gdg-on-campus-university-of-wisconsin-madison-madison-united-states/"
+        },
+        {
+          "label": "CheeseHacks",
+          "href": "https://cheesehacks.org/2027/"
+        }
+      ],
+      "tags": [
+        "Community",
+        "Leadership"
+      ],
       "rotation": 0.4,
-      "categories": ["Pinned", "Community"]
+      "categories": [
+        "Pinned",
+        "Community"
+      ]
     },
     {
-      "title": "Cohort Lead @ WAISI",
+      "title": "Tech Lead @ WAISI",
       "dateRange": "Oct 2025 – Present",
-      "description": "I take a group of students through eight weeks of technical AI safety. Teaching it turned out to be the fastest way to find the holes in my own understanding.",
-      "detail": "Cohort Lead on the technical team at the Wisconsin AI Safety Initiative, covering reward specification, interpretability, and adversarial evaluation.\n\n• Lead a cohort of students through an 8-week technical AI safety curriculum, facilitating discussions and learning sessions\n• Update and refine curriculum to incorporate the latest AI safety research and materials from BlueDot Impact\n• Participate in a reading group going through recent AI safety literature\n• Completed the technical and policy fundamentals programs\n• Leading a second cohort starting this fall",
-      "links": [{ "label": "Org page", "href": "https://www.waisi.org/" }],
-      "tags": ["AI Safety", "Leadership"],
+      "description": "I run WAISI's technical initiatives: the intro tech fellowship, Scholars, and our research projects, plus our policy projects right now. A lot of it is helping people figure out where they fit in AI safety.",
+      "detail": "Tech Lead at the Wisconsin AI Safety Initiative, in charge of its technical programs and currently its policy projects.\n\n• Run the intro technical fellowship and Scholars program, and facilitate cohorts in both\n• Helping lead a full rewrite of the intro fellowship curriculum, including session materials\n• Oversee our research projects, mentoring two of them directly:\n   ◦ Replicating \"Evaluating Low-Probability No-CoT Actions in Models\" (mentoring)\n   ◦ Tracking models' propensity to learn subliminally\n   ◦ Historical attempts to restrict novel, dangerous technologies, and what they can teach us about AI governance\n   ◦ How OpenAI's approach to measuring persuasion risk changed after persuasion was removed from its Preparedness Framework\n   ◦ Red-teaming NLAs\n   ◦ A research engineering project (mentoring)\n• Advise newer members on getting into AI safety and navigating career decisions\n• Completed the technical and policy AI safety fundamentals programs",
+      "links": [
+        {
+          "label": "Org page",
+          "href": "https://www.waisi.org/"
+        }
+      ],
+      "tags": [
+        "AI Safety",
+        "Leadership"
+      ],
       "rotation": -0.5,
-      "categories": ["Pinned", "Community", "Research"]
+      "categories": [
+        "Pinned",
+        "Community",
+        "Research"
+      ]
     },
     {
       "title": "Perception Engineer & Mentor @ Wisconsin Autonomous",
-      "dateRange": "Sep 2024 – Present",
-      "description": "Teaching a car to see. I write the perception code that works out where the lanes are, and these days I spend about as much time explaining it to newer engineers as writing it.",
+      "dateRange": "Sep 2024 – May 2026",
+      "description": "I wrote perception code for our autonomous car, mostly lane detection, and mentored newer engineers on it.",
       "detail": "Perception engineer and mentor on Wisconsin Autonomous, competing in the SAE AutoDrive Challenge.\n\n• Developed computer vision algorithms for detection, lane recognition, and segmentation\n• Reduced compute cost by 40% through optimized trajectory mapping\n• Mentored two engineers on CV fundamentals and integration workflows",
       "links": [],
-      "tags": ["Computer Vision", "Engineering", "Mentorship"],
+      "tags": [
+        "Computer Vision",
+        "Engineering",
+        "Mentorship"
+      ],
       "rotation": 0.7,
-      "categories": ["Engineering", "Community"]
+      "categories": [
+        "Engineering",
+        "Community"
+      ]
     },
     {
       "title": "Founder & Full-Stack Dev @ Student Success Club",
       "dateRange": "Nov 2022 – Present",
-      "description": "Free tutoring, run by students, for students who couldn't otherwise pay for it. I ended up building the website too, because someone had to.",
+      "description": "Free tutoring, run by students, for students who couldn't otherwise afford it. I founded it and built the website.",
       "detail": "Founder of a student-run tutoring initiative providing free, personalized academic support, plus the full-stack platform behind it.\n\n• Designed and built a React site to advertise services, connect students with tutors, and improve accessibility\n• Developed full-stack registration and contact forms with database storage and automated tutor-student matching\n• Implemented real-time phone and email notifications for new submissions\n• Led a team of volunteer tutors, advocating for educational equity through free, community-driven resources",
       "links": [
-        { "label": "Website", "href": "http://studentsuccessclub.org/" },
-        { "label": "GitHub", "href": "https://github.com/mp0549/landing-NGO" }
+        {
+          "label": "Website",
+          "href": "http://studentsuccessclub.org/"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/mp0549/landing-NGO"
+        }
       ],
-      "tags": ["Community", "React", "Full-Stack"],
+      "tags": [
+        "Community",
+        "React",
+        "Full-Stack"
+      ],
       "rotation": -0.3,
-      "categories": ["Pinned", "Engineering", "Community"]
+      "categories": [
+        "Pinned",
+        "Engineering",
+        "Community"
+      ]
     },
     {
       "title": "Covid-19 Vaccine Stance Classification",
       "dateRange": "2024",
-      "description": "Can a model tell whether a tweet is pro-vaccine, anti-vaccine, or just being sarcastic? The third one is where everything falls apart.",
+      "description": "Classifying tweets as pro-vaccine, anti-vaccine, or neither, with limited data and GPUs. Sarcasm was the hardest part.",
       "detail": "A stance classification system labeling tweets as in-favor, against, or neutral-or-unclear toward COVID-19 vaccination, trained under tight data and GPU constraints.\n\n• Fine-tuned FLAN-T5-Large using LoRA adapters on limited hardware\n• Designed a curriculum learning strategy to stabilize 3-way stance classification\n• Mitigated failure modes including neutral collapse and sarcasm\n• Improved macro-F1 and neutral recall over both zero-shot and standard fine-tuning baselines",
-      "links": [{ "label": "GitHub", "href": "https://github.com/mp0549/COVID-19-Vaccine-Stance-Classification-FLAN-T5-Large" }],
-      "tags": ["NLP", "PyTorch", "Research"],
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/mp0549/COVID-19-Vaccine-Stance-Classification-FLAN-T5-Large"
+        }
+      ],
+      "tags": [
+        "NLP",
+        "PyTorch",
+        "Research"
+      ],
       "rotation": 0.5,
-      "categories": ["Research", "Engineering"]
+      "categories": [
+        "Research",
+        "Engineering"
+      ]
     },
     {
       "title": "AI Interview Prep Platform",
@@ -72,12 +146,24 @@
       "description": "Hand it your resume and a job description and it interviews you, then tells you where you were vague. Won first place at a Claude hackathon.",
       "detail": "A full-stack AI interview prep platform that generates personalized questions from a resume and job description, then grades the answers. First place at the Claude hackathon.\n\n• Designed REST APIs for interview sessions, questions, and responses\n• Integrated the Claude API for dynamic question generation and answer grading\n• Implemented persistent storage for interview history using SQLite\n• Built a multi-step frontend flow for interview practice and results review",
       "links": [
-        { "label": "GitHub", "href": "https://github.com/mp0549/ClaudeHacks-interview-prep-platform" },
-        { "label": "Live Demo", "href": "https://interview-prep-platform-qxx5.onrender.com/" }
+        {
+          "label": "GitHub",
+          "href": "https://github.com/mp0549/ClaudeHacks-interview-prep-platform"
+        },
+        {
+          "label": "Live Demo",
+          "href": "https://interview-prep-platform-qxx5.onrender.com/"
+        }
       ],
-      "tags": ["Full-Stack", "AI/ML", "Hackathon Win"],
+      "tags": [
+        "Full-Stack",
+        "AI/ML",
+        "Hackathon Win"
+      ],
       "rotation": -0.8,
-      "categories": ["Engineering"]
+      "categories": [
+        "Engineering"
+      ]
     },
     {
       "title": "Gesture-Based Game Control",
@@ -85,49 +171,81 @@
       "description": "You steer Mario Kart by holding your hands up like an actual wheel. Took fourth at a GDG hackathon and was easily the most fun thing I've ever had to demo.",
       "detail": "A real-time gesture controller that lets players drive in Mario Kart with hand movements instead of a physical controller. Fourth place at the Google Developer Groups hackathon.\n\n• Implemented real-time hand tracking and gesture recognition with MediaPipe\n• Mapped gestures to in-game controls including steering, acceleration, and item usage\n• Supported multiplayer by splitting the camera feed for independent gesture control\n• Optimized for low-latency input to keep gameplay smooth and responsive",
       "links": [
-        { "label": "GitHub", "href": "https://github.com/mp0549/CheeseHacks2024MarioKart" },
-        { "label": "Demo Video", "href": "https://drive.google.com/file/d/1LpZbgyQJinmTIPZYtY_HWPHl5WWt8byf/view?usp=sharing" }
+        {
+          "label": "GitHub",
+          "href": "https://github.com/mp0549/CheeseHacks2024MarioKart"
+        },
+        {
+          "label": "Demo Video",
+          "href": "https://drive.google.com/file/d/1LpZbgyQJinmTIPZYtY_HWPHl5WWt8byf/view?usp=sharing"
+        }
       ],
-      "tags": ["Computer Vision", "HCI", "Hackathon Win"],
+      "tags": [
+        "Computer Vision",
+        "HCI",
+        "Hackathon Win"
+      ],
       "rotation": 0.2,
-      "categories": ["Pinned", "Engineering"]
+      "categories": [
+        "Pinned",
+        "Engineering"
+      ]
     },
     {
       "title": "GPU-Accelerated Monte Carlo Option Pricing",
       "dateRange": "2026",
-      "description": "Pricing options by simulating millions of random market paths, once on a CPU and once on a GPU, mostly to watch how far ahead the GPU pulls as the problem gets bigger.",
+      "description": "Pricing options by simulating millions of random market paths on a CPU and a GPU, and measuring how the GPU's lead grows as the problem gets bigger.",
       "detail": "A quantitative finance benchmark that prices European options by Monte Carlo simulation on both CPU and GPU, validates the results against the analytical Black-Scholes formula, and measures how GPU speedup scales with problem size.\n\n• Wrote a custom Numba CUDA kernel pricing one option path per GPU thread, generalized with a grid-stride loop so the same kernel scales from 10K to 10M paths\n• Cut memory contention with a block-level shared-memory reduction, copying back only two scalars to minimize PCIe transfer\n• Generated random numbers on-device with per-thread xoroshiro128+ streams, keeping the entire simulation on the GPU\n• Validated against the closed-form Black-Scholes price and benchmarked CPU vs GPU across problem sizes",
-      "links": [{ "label": "GitHub", "href": "https://github.com/mp0549/monte-carlo-simulation" }],
-      "tags": ["GPU", "Quant", "Python"],
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/mp0549/monte-carlo-simulation"
+        }
+      ],
+      "tags": [
+        "GPU",
+        "Quant",
+        "Python"
+      ],
       "rotation": -0.4,
-      "categories": ["Pinned", "Engineering"]
-    },
-    {
-      "title": "Health App",
-      "dateRange": "In progress",
-      "description": "A workout app for people who find workout apps intimidating. Still building this one.",
-      "detail": "A beginner-friendly mobile health and fitness app focused on customizable workouts and accessibility. Actively in development.\n\n• Built a React Native frontend with modular components for workout creation and tracking\n• Designed backend logic in Python with local-first data storage via SQLite\n• Planned a scalable full-stack architecture with future cloud sync support\n• Researching AI-driven workout recommendations based on user goals, availability, and preferences",
-      "links": [{ "label": "GitHub", "href": "https://github.com/mp0549/Health-App" }],
-      "tags": ["React Native", "Mobile", "In Progress"],
-      "rotation": 0.6,
-      "categories": ["Engineering"]
+      "categories": [
+        "Pinned",
+        "Engineering"
+      ]
     },
     {
       "title": "Mechanical Engineer @ Baja SAE",
       "dateRange": "Sep 2024 – May 2025",
-      "description": "A year of building an off-road race car with a multidisciplinary team. Turns out fabrication has its own kind of debugging, and it's much harder to undo.",
+      "description": "A year building an off-road race car with a multidisciplinary team, mostly in SolidWorks and the shop.",
       "detail": "Mechanical engineer on the Baja SAE team, designing and building an off-road vehicle for competition.\n\n• Designed and assembled an off-road vehicle for competitive Baja SAE events\n• Applied SolidWorks and hands-on fabrication to improve durability and performance\n• Collaborated with a multidisciplinary team to integrate mechanical subsystems",
       "links": [],
-      "tags": ["Mechanical", "SolidWorks", "Teamwork"],
+      "tags": [
+        "Mechanical",
+        "SolidWorks",
+        "Teamwork"
+      ],
       "rotation": -0.7,
-      "categories": ["Engineering", "Community"]
+      "categories": [
+        "Engineering",
+        "Community"
+      ]
     }
   ],
   "experience": [
     {
+      "role": "Research Engineer (Contract)",
+      "org": "SaferAI",
+      "period": "Oct 2026 – Present",
+      "desc": [
+        "❧ Building on SaferAI's Inspect evaluation suite.",
+        "❧ Leading the build-out of their CI/CD pipelines from scratch.",
+        "❧ Contributing to evals strategy discussions."
+      ]
+    },
+    {
       "role": "Research Engineer",
       "org": "Equistamp · embedded with METR & Redwood Research",
-      "period": "Mar 2026 – Present",
+      "period": "Mar 2026 – Aug 2026",
       "desc": [
         "❧ Contributing to Hawk, an evaluation platform now used by the UK AI Security Institute and the EU AI Office.",
         "❧ Deployed and audited its AWS infrastructure end-to-end, and found and fixed several cross-tenant security issues with least-privilege patches.",

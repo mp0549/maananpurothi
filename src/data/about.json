@@ -1,6 +1,6 @@
 {
   "caption": {
-    "roles": "Engineer ♦ Researcher ♦ Data Scientist",
+    "roles": "Engineer ♦ Researcher ♦ Generalist",
     "location": "Madison, Wisconsin"
   },
   "sections": [
@@ -8,19 +8,35 @@
       "id": "who-i-am",
       "heading": "Who I Am",
       "paragraphs": [
-        "I study Computer Science and Statistics at [UW–Madison|University of Wisconsin–Madison, B.S. in both. Class of 2027.](https://wisc.edu). The statistics half is there because I want to do research, and statistics carries more weight in research than I appreciated going in. Two degrees is slower than one, but I'd rather learn both properly than rush either.",
-        "My time splits a few ways right now. I'm a research engineer at Equistamp(https://equistamp.com), working with METR(https://metr.org) and [Redwood Research](https://redwoodresearch.org) on the infrastructure people use to evaluate AI systems: building it, then trying to break it before someone else does. I do a directed study with the [UW Graphics Group](https://graphics.cs.wisc.edu/) on how visualization design guidelines get written, which is a slower and very different kind of careful. And I run [GDG Madison|Google Developer Groups- a developer community!](https://gdg.community.dev/gdg-madison/) as President and lead a technical cohort at [WAISI|Wisconsin AI Safety Initiative](https://waisi.org), where I get to lead a discussion on the technical side of AI safety and help people get their P(Doom) up.",
-        "None of that was a plan. I'd rather be confused about something interesting than fluent in something settled, and most of my decisions have followed from that, which is also why the list keeps changing."
+        "I'm a student at [UW–Madison|University of Wisconsin–Madison, B.S. in both. Class of 2027.](https://wisc.edu) studying Computer Science and Statistics, graduating in May 2027.",
+        "My time splits a few ways right now. I'm a contract research engineer at [SaferAI](https://www.safer-ai.org/), working on their Inspect eval suite and leading the build-out of their CI/CD pipelines. This past summer I contracted with [Equistamp](https://equistamp.com) on projects for [METR](https://metr.org) and [Redwood Research](https://redwoodresearch.org). I'm tech lead at [WAISI|Wisconsin AI Safety Initiative](https://waisi.org), where I run our technical fellowship, reading cohorts, and projects, and try to help people find their way into impactful roles in AI safety. I'm also President of [GDG Madison|Google Developer Groups- a developer community!](https://gdg.community.dev/gdg-madison/), where I lead a team running career exploration and development events for the developer community. And I'm doing a directed study with the [UW Graphics Group](https://graphics.cs.wisc.edu/) on how visualization design guidelines get written.",
+        "I've done a pretty wide range of things so far, and I'm still trying new ones. It's helped me grow a lot, and I've come to really like being a generalist."
       ]
     },
     {
       "id": "what-i-care-about",
       "heading": "What I Care About",
       "items": [
-        { "glyph": "❧", "text": "Exploring. Learning things, trying things, following a question well past the point where it's obviously useful. From cooking to games to what I'm working on, I'm constantly looking around for new ideas." },
-        { "glyph": "❧", "text": "Impact. I want to leave something behind. Even if nobody remembers it was me, I'd like there to be some lasting effect from what I did; whether that comes from something I built, something I found, or the people I knew." },
-        { "glyph": "❧", "text": "Knowing why. I want to understand how something actually works, not just how to use it. That goes for systems and, honestly, for people too, I like knowing what makes things tick." },
-        { "glyph": "❧", "text": "Not sitting on it. Knowledge is worth close to nothing held still; we're all here because some caveman told another cavman you could bonk things with rocks. Teaching is also the fastest way I've found to check whether I actually understand something." }
+        {
+          "glyph": "❧",
+          "text": "Exploring. Learning things and trying things, from cooking to games to whatever I'm working on. I'm always looking for something new to get into."
+        },
+        {
+          "glyph": "❧",
+          "text": "Impact. Growing up, I never had a clear picture of what I wanted to do long term, just that I wanted to leave a mark. Someone recently told me that \"make a dent in the world\" is outdated, since the world is dented enough, and that it matters more to [fix orphaned problems](https://nanransohoff.substack.com/p/there-should-be-general-managers): the ones nobody owns."
+        },
+        {
+          "glyph": "❧",
+          "text": "Knowing why. I want to understand how something actually works, not just how to use it. That goes for systems and, honestly, for people too, I like knowing what makes things tick."
+        },
+        {
+          "glyph": "❧",
+          "text": "Being the dumbest person in the room. Looking back, I've learned the most every time I've ended up somewhere new and talked to people who think differently than I do, like my summer at Meta, my first EAG, or just meeting people from completely different backgrounds. I try to keep finding rooms like that."
+        },
+        {
+          "glyph": "❧",
+          "text": "Not sitting on it. Knowledge isn't worth much if you keep it to yourself. We're all here because some caveman showed another caveman you could bonk things with rocks. I also just love teaching and advising people when I can actually help, which is probably what pulled me into field-building as a uni organizer."
+        }
       ]
     },
     {
@@ -28,15 +44,19 @@
       "heading": "How I Got Here",
       "paragraphs": [
         "I came into college wanting to study how machines understand and generate language, and assumed I'd end up on a PhD track working on NLP and LLMs. Software engineering was something I was good at and enjoyed but hadn't quite fallen for yet.",
-        "Things changed at Meta, and it was less about the work than about how it felt to finish things. I was on the [ENSD|Edge Network Services-Deployment] team on the Infra side, and I kept picking up small projects alongside my main internship project, from something like a like/dislike button on agent responses, right up to a front-facing dashboard that a bunch of teams used to find bottlenecks in company-wide deployments. Finishing something and then watching people use it felt better than any good result I'd gotten on a benchmark. I came out of that summer wanting a lot more of it, and I still do.",
-        "AI safety came out of the same instinct, which surprised me. I took the impact-maximizing habit I'd picked up over the summer and started pointing it at everything, and this kept coming back as a place where the gap between how much it matters and how many people work on it is enormous. It was also just interesting, a whole school of thought I'd previously met only through scifi books and movies. An [EAG|EA Global- a conference series for people working on high-impact problems, AI safety among them.] conference is where it went from being a curiosity to a path I wanted to go down."
+        "That changed at Meta. I was on the [ENSD|Edge Network Services-Deployment] team on the Infra side, and alongside my main project I kept picking up small ones, from a like/dislike button on agent responses to a dashboard a bunch of teams used to find bottlenecks in company-wide deployments. Shipping something and watching people actually use it felt better than any benchmark result I'd gotten. I came out of that summer wanting a lot more of that, and I still do.",
+        "AI safety came a bit later. I did WAISI's intro fellowship that fall, and it was interesting, a whole school of thought I'd only met through sci-fi books and movies. But I didn't seriously consider it as a career until an [EAG|EA Global- a conference series for people working on high-impact problems, AI safety among them.] conference. That's where it went from a curiosity to something I wanted to work on.",
+        "Since then I've drifted from pure engineering toward the people side: running WAISI's technical programs, helping newer people figure out how to get into the field, and now looking at governance work."
       ]
     },
     {
       "id": "where-im-going",
       "heading": "Open Questions",
       "paragraphs": [
-        "Thoughts in draft."
+        "Is technical safety research changing anything? A lot of it seems to go into a void. A paper gets published and posted to LessWrong, and then nothing happens. Given where we are, I'm not sure most technical work is what's needed right now.",
+        "How do we get tech and policy talking? They move at very different speeds and barely communicate. If research results never reach the people making policy, the research can't help them, however good it is. And on the other hand, technical people need to understand policy well enough to work on the problems that actually matter there.",
+        "How does a field plan when it can't agree on timelines? My own timelines are short, but there's enough disagreement across the field that it's hard to agree on what to prioritize.",
+        "Why are career pipelines into AI safety so hard to navigate? I spend a lot of time helping newer people figure out how to get involved, and it could be laid out much better. It's something I'd like to work on."
       ],
       "quote": "Not all those who wander are lost- but most of them are making maps.",
       "cite": "Inspired by J.R.R. Tolkien"
@@ -45,12 +65,11 @@
       "id": "marginalia",
       "heading": "Marginalia",
       "paragraphs": [
-        "I have been cooking a lot over the past year, when I moved into an apartment. I default to fried rice in a rush, but love trying out new things. I also enjoy going on hikes whenever I get the chance, and same goes for reading- fiction or otherwise. Planning on turning these into their own corners in the [the Greehouses](/garden/), where I'll talk a bit more about what I'm up to.",
+        "I have been cooking a lot over the past year, since I moved into an apartment. I default to fried rice in a rush, but love trying out new things. I also enjoy going on hikes whenever I get the chance, and same goes for reading- fiction or otherwise. I've started writing about some of these in [the Garden](/garden/).",
         "[Harry Potter|Click here to read Death of the Author](https://writing.upenn.edu/~taransky/Barthes.pdf) obviously, if you picked up on what I was going for with the theme lol.",
-        "I'm also mildly obsessed with oreos, and always have a pack of them within reach around my working area. Same for coffee, though I've been trying to control the caffeine intake off (finals) season.",
-        "I fought karate nationally, play basketball, and have spent most of this summer in the gym. I play the guitar and piano too, though not well. Games tend to come and go; right now I'm playing Minecraft and Assassin's Creed Odyssey.",
-        "Chess is the one I keep coming back to. I used to compete when I was young, but got back into it in middle school after a few years of hiatus. The higher my elo gets, the more I realize how much room there is to grow above me, which is both annoying and the reason I haven't put it down.",
-        "\n"
+        "I'm also mildly obsessed with oreos, and always have a pack of them within reach around my working area. Same for coffee, though I try to cut back on caffeine outside of finals season.",
+        "I fought karate nationally, play basketball, and spend a lot of time in the gym. I play the guitar and piano too, though not well. Games tend to come and go; right now I'm playing Minecraft, Assassin's Creed Odyssey, Bloons TD, and Roblox.",
+        "Chess is the one I keep coming back to. I used to compete when I was young, but got back into it in middle school after a few years of hiatus. The higher my Elo gets, the more I realize how much room there is to grow above me, which is both annoying and the reason I haven't put it down."
       ],
       "notes": [
         "coffee coffee coffee",

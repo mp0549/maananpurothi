@@ -31,12 +31,93 @@ const lab = destinations.find((d) => d.id === 'lab');
 const linkedin = destinations.find((d) => d.id === 'owlery');
 
 const bioParagraphs = parseProseBlocks(hero.bio);
+
+/* ── Cartographic ornament geometry (computed once at build) ─────────── */
+const rad = (deg: number) => ((deg - 90) * Math.PI) / 180; // 0° = north
+const xy = (deg: number, r: number) =>
+  [Math.cos(rad(deg)) * r, Math.sin(rad(deg)) * r].map((n) => n.toFixed(2));
+const pt = (deg: number, r: number) => xy(deg, r).join(',');
+
+/* Compass rose: 4 cardinal + 4 intercardinal + 8 minor points. Each point is
+   two triangles (dark half / light half) like an engraved rose. */
+const rosePoints = [
+  ...[0, 90, 180, 270].map((a) => ({ a, len: 84, w: 11 })),
+  ...[45, 135, 225, 315].map((a) => ({ a, len: 58, w: 9 })),
+  ...[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map((a) => ({ a, len: 40, w: 6 })),
+].reverse(); // draw the small ones first so the cardinals sit on top
+const roseTicks = Array.from({ length: 72 }, (_, i) => {
+  const t = i * 5;
+  const [x1, y1] = xy(t, 90);
+  const [x2, y2] = xy(t, t % 45 === 0 ? 80 : 86);
+  return { x1, y1, x2, y2 };
+});
+
+/* Portolan rhumb lines radiating from the rose across the whole page. */
+const rhumbs = Array.from({ length: 32 }, (_, i) => i * 11.25);
+
+/* ── Destination cards ──────────────────────────────────────────────
+   Display order for the hero (map.json order is left alone for the map).
+   The first id gets the handwritten "start here" note. Unknown ids append. */
+const ORDER = ['about', 'codex', 'portfolio', 'now', 'garden', 'lab', 'owlery'];
+const cards = [
+  ...ORDER.map((id) => destinations.find((d) => d.id === id)).filter(Boolean),
+  ...destinations.filter((d) => !ORDER.includes(d.id)),
+] as typeof destinations;
+
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 ---
 
 <div class="plain">
+  <!-- Portolan rhumb-line network, centered on the compass rose. Pure
+       decoration: absolute, behind the folio, faded out toward the edges. -->
+  <svg class="plain-rhumbs" viewBox="-1000 -1000 2000 2000" aria-hidden="true" focusable="false">
+    {rhumbs.map((a) => (
+      <line
+        x1="0"
+        y1="0"
+        x2={(Math.cos(rad(a)) * 1000).toFixed(1)}
+        y2={(Math.sin(rad(a)) * 1000).toFixed(1)}
+        class={a % 45 === 0 ? 'rhumb rhumb-major' : 'rhumb'}
+      />
+    ))}
+    <circle r="420" class="rhumb-ring" />
+  </svg>
+
+  <!-- Margin illustrations (wide screens only), engraved-ink feel. -->
+  <img class="plain-illo plain-illo-monster" src="/accents/nobg/seamonster3-nobg.png" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+  <img class="plain-illo plain-illo-ship" src="/accents/nobg/ship1-nobg.png" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+
   <div class="plain-inner">
+    <!-- folio corner ornaments -->
+    {['tl', 'tr', 'bl', 'br'].map((c) => (
+      <svg class={`folio-corner folio-corner-${c}`} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path d="M2 38 V8 Q2 2 8 2 H38" />
+        <path d="M8 38 V12 Q8 8 12 8 H38" />
+        <path d="M14 14 l4 -4 l4 4 l-4 4 z" class="folio-corner-gem" />
+      </svg>
+    ))}
+
     <header class="plain-header">
-      <p class="plain-eyebrow">{hero.eyebrow}</p>
+      <svg class="plain-rose" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+        <circle r="96" class="rose-ring" />
+        <circle r="90" class="rose-ring rose-ring-thin" />
+        {roseTicks.map((t) => <line {...t} class="rose-tick" />)}
+        <circle r="62" class="rose-ring rose-ring-thin" />
+        {rosePoints.map(({ a, len, w }) => (
+          <g>
+            <polygon points={`0,0 ${pt(a, len)} ${pt(a - 90, w)}`} class="rose-dark" />
+            <polygon points={`0,0 ${pt(a, len)} ${pt(a + 90, w)}`} class="rose-light" />
+          </g>
+        ))}
+        <circle r="5" class="rose-hub" />
+        <text x="0" y="-70" class="rose-n" text-anchor="middle" dominant-baseline="middle">N</text>
+      </svg>
+
+      <p class="plain-eyebrow">
+        <span class="plain-eyebrow-flourish" aria-hidden="true"></span>
+        {hero.eyebrow}
+        <span class="plain-eyebrow-flourish" aria-hidden="true"></span>
+      </p>
       <h1 class="plain-name">{hero.name}</h1>
       <span class="plain-rule" aria-hidden="true"></span>
       <p class="plain-roles">{hero.roles}</p>
@@ -74,17 +155,17 @@ const bioParagraphs = parseProseBlocks(hero.bio);
 
     <!-- The two hero asides. On mid-width screens they share ONE centered,
          wrapping row directly under the intro (side by side, stacking only
-         when too narrow). At ≥73rem each becomes position:fixed and pins to
+         when too narrow). At ≥82rem each becomes position:fixed and pins to
          its own margin (portfolio left, map right), so this wrapper has no
          in-flow children and collapses to zero height. -->
     <div class="hero-asides">
-    <!-- Recruiter shortcut — a handwritten margin note (pinned LEFT at ≥73rem),
+    <!-- Recruiter shortcut — a handwritten margin note (pinned LEFT at ≥82rem),
          linking straight to the portfolio, with two small chips underneath for
          the lab and LinkedIn. Hidden once the ceremony/map takes over. -->
     {portfolio && (
       <aside class="hire-notes" aria-label="Quick links to portfolio, lab, and LinkedIn">
         <a class="hire-note" href={portfolio.href} target="_blank" rel="noopener">
-          <span class="hire-note-dot" aria-hidden="true"></span>
+          <span class="hire-tape" aria-hidden="true"></span>
           <span class="hire-note-scribble">psst — here for the portfolio?</span>
           <span class="hire-note-cta">
             click me
@@ -94,6 +175,7 @@ const bioParagraphs = parseProseBlocks(hero.bio);
         {(lab || linkedin) && (
           <div class="hire-chips">
             {lab && <a class="hire-chip" href={lab.href} target="_blank" rel="noopener">the lab</a>}
+            {lab && linkedin && <span class="hire-chip-sep" aria-hidden="true">·</span>}
             {linkedin && <a class="hire-chip" href={linkedin.href} target="_blank" rel="noopener">LinkedIn</a>}
           </div>
         )}
@@ -103,9 +185,10 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     <!-- Map invitation — a real link to the /map route (carries ?ceremony=1 so
          the intro plays on arrival; /map itself skips it under reduced motion).
          data-noink: skip the ink page-transition so the ceremony is the
-         transition. Inline here; repositions to a fixed side note at ≥73rem. -->
+         transition. Inline here; repositions to a fixed side note at ≥82rem. -->
     <a id="simple-swear-btn" class="map-invite" href="/map?ceremony=1" data-noink>
-      <span class="map-invite-dot" aria-hidden="true"></span>
+      <span class="map-invite-folds" aria-hidden="true"></span>
+      <span class="map-invite-seal" aria-hidden="true">✦</span>
       <span class="map-invite-content">
         <span class="map-invite-main">{hero.invite.main}</span>
         <span class="map-invite-sub">{hero.invite.sub}</span>
@@ -113,18 +196,41 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     </a>
     </div>
 
-    <nav class="plain-list" aria-label="Destinations">
-      {destinations.map((d, i) => (
-        <a
-          class="plain-item"
-          href={d.href}
-          style={`--i: ${i}`}
-          {...(d.external ? { target: '_blank', rel: 'noopener' } : {})}
-        >
-          <span class="plain-item-name">{d.name}</span>
-          <span class="plain-item-desc">{d.desc}</span>
-        </a>
-      ))}
+    <nav aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">Contents</h2>
+      <ol class="toc">
+        {cards.map((d, i) => (
+          <li>
+            {i === 0 && (
+              <span class="toc-note" aria-hidden="true">
+                start here
+                <svg viewBox="0 0 34 26"><path d="M31 3C23 4 13 9 7 21M7 21l.5-6.5M7 21l6-2.5" /></svg>
+              </span>
+            )}
+            <a
+              class="toc-row"
+              href={d.href}
+              style={`--i: ${i}`}
+              {...(d.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              <span class="toc-num" aria-hidden="true">{roman[i] ?? i + 1}.</span>
+              <span class="toc-line">
+                <span class="toc-label">
+                  {d.label ?? d.name}
+                  {d.external && <span class="toc-ext" aria-hidden="true">↗</span>}
+                  <svg class="toc-ink" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M1 5.5C18 3 34 6.8 52 4.6S84 3.2 99 5" />
+                  </svg>
+                </span>
+                <span class="toc-leader" aria-hidden="true"></span>
+                <span class="toc-room">{d.name}</span>
+              </span>
+              <span class="toc-desc">{d.desc}</span>
+              {d.external && <span class="sr-only"> (opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
     </nav>
 
     <footer class="plain-footer">
@@ -182,17 +288,239 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     z-index: 0;
   }
 
+  /* ── Page-level cartography (rhumb lines + margin illustrations) ── */
+  .plain {
+    overflow-x: clip; /* rhumb SVG + illustrations may poke past the edges */
+    /* padding (not the folio's margin) so the gap can't collapse out of
+       .plain and show the body colour above/below the page */
+    padding: 3.5rem 0 4rem;
+  }
+
+  .plain-rhumbs {
+    position: absolute;
+    left: 50%;
+    top: 11.5rem; /* ≈ the compass rose's centre */
+    width: 2400px;
+    height: 2400px;
+    margin: -1200px 0 0 -1200px;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 92%);
+    mask-image: radial-gradient(closest-side, #000 25%, transparent 92%);
+    animation: plain-fade 1.6s ease 0.3s both;
+  }
+
+  .rhumb {
+    stroke: var(--color-gold, #8b6914);
+    stroke-width: 0.7;
+    opacity: 0.38;
+  }
+
+  .rhumb-major {
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+
+  .rhumb-ring {
+    fill: none;
+    stroke: var(--color-gold, #8b6914);
+    stroke-width: 0.8;
+    stroke-dasharray: 2 6;
+    opacity: 0.3;
+  }
+
+  .plain-illo {
+    display: none;
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    filter: sepia(0.6) contrast(0.95);
+    opacity: 0.32;
+  }
+
+  @media (min-width: 82rem) {
+    .plain-illo {
+      display: block;
+      animation: illo-in 1.4s var(--ease-entrance) 0.9s both;
+    }
+
+    .plain-illo-monster {
+      top: 7rem;
+      right: max(3rem, calc(50% - 44rem));
+      width: 250px;
+      transform: rotate(-6deg);
+    }
+
+    .plain-illo-ship {
+      bottom: 0.75rem;
+      left: max(3rem, calc(50% - 40rem));
+      width: 200px;
+      transform: rotate(4deg);
+    }
+  }
+
+  @keyframes illo-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.32;
+    }
+  }
+
+  /* ── The folio: the centre column as a framed sheet ─────────────── */
   .plain-inner {
     position: relative; /* sit above the texture pseudo */
     z-index: 1;
-    max-width: 40rem;
+    max-width: 46rem;
     margin: 0 auto;
-    padding: 5rem 1.5rem 4rem;
+    padding: 4rem 3.25rem 3.5rem;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 252, 244, 0.9), rgba(250, 244, 230, 0.82) 70%),
+      var(--color-parchment-light, #faf4e6);
+    border: 1px solid rgba(139, 105, 20, 0.28);
+    box-shadow:
+      0 1px 2px rgba(28, 18, 8, 0.06),
+      0 24px 60px -28px rgba(28, 18, 8, 0.38),
+      inset 0 0 60px rgba(139, 105, 20, 0.07);
     /* opacity-only entrance: a transform here would establish a containing
        block for the ≥1280px fixed .map-invite descendant and pin it to this
        40rem column instead of the viewport. The header carries the fade-up. */
     animation: plain-fade 0.5s ease both;
   }
+
+  /* inner hairline frame, like a ruled map border */
+  .plain-inner::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(139, 105, 20, 0.32);
+    outline: 1px solid rgba(139, 105, 20, 0.16);
+    outline-offset: 3px;
+    pointer-events: none;
+  }
+
+  .folio-corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-gold, #8b6914);
+    stroke-width: 1.1;
+    opacity: 0.7;
+  }
+
+  .folio-corner-gem {
+    fill: var(--color-gold, #8b6914);
+    stroke: none;
+    opacity: 0.8;
+  }
+
+  .folio-corner-tl { top: 20px; left: 20px; }
+  .folio-corner-tr { top: 20px; right: 20px; transform: scaleX(-1); }
+  .folio-corner-bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+  .folio-corner-br { bottom: 20px; right: 20px; transform: scale(-1, -1); }
+
+  /* ── Compass rose crowning the header ──────────────────────────── */
+  .plain-rose {
+    display: block;
+    width: 6.5rem;
+    height: 6.5rem;
+    margin: 0 auto 1.1rem;
+    overflow: visible;
+    animation: rose-in 1.2s var(--ease-entrance) both;
+  }
+
+  .rose-ring {
+    fill: none;
+    stroke: var(--color-gold, #8b6914);
+    stroke-width: 1.6;
+  }
+
+  .rose-ring-thin {
+    stroke-width: 0.7;
+    opacity: 0.7;
+  }
+
+  .rose-tick {
+    stroke: var(--color-gold, #8b6914);
+    stroke-width: 0.8;
+  }
+
+  .rose-dark {
+    fill: var(--color-ink, #1c1208);
+    stroke: var(--color-ink, #1c1208);
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .rose-light {
+    fill: var(--color-parchment-light, #faf4e6);
+    stroke: var(--color-ink, #1c1208);
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .rose-hub {
+    fill: var(--color-wax, #8b1a1a);
+    stroke: var(--color-parchment-light, #faf4e6);
+    stroke-width: 1.2;
+  }
+
+  .rose-n {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 15px;
+    fill: var(--color-wax, #8b1a1a);
+    paint-order: stroke;
+    stroke: var(--color-parchment-light, #faf4e6);
+    stroke-width: 4px;
+  }
+
+  @keyframes rose-in {
+    from {
+      opacity: 0;
+      transform: rotate(-35deg) scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(0) scale(1);
+    }
+  }
+
+  .plain-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+
+  .plain-eyebrow-flourish {
+    display: inline-block;
+    width: 2.5rem;
+    height: 1px;
+    background: linear-gradient(to right, transparent, currentColor);
+    position: relative;
+  }
+
+  .plain-eyebrow-flourish:last-child {
+    background: linear-gradient(to left, transparent, currentColor);
+  }
+
+  .plain-eyebrow-flourish::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+
+  .plain-eyebrow-flourish:first-child::after { right: -3px; }
+  .plain-eyebrow-flourish:last-child::after { left: -3px; }
 
   @keyframes plain-fade {
     from {
@@ -222,8 +550,7 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     .plain-rule,
     .plain-roles,
     .plain-bio,
-    .map-invite,
-    .plain-item {
+    .map-invite {
       animation: none;
     }
 
@@ -233,9 +560,6 @@ const bioParagraphs = parseProseBlocks(hero.bio);
       opacity: 1;
     }
 
-    .plain-item {
-      transition: background-color 240ms ease;
-    }
   }
 
   /* ── Header ────────────────────────────────────────────────────── */
@@ -270,7 +594,7 @@ const bioParagraphs = parseProseBlocks(hero.bio);
   .plain-name {
     font-family: 'Cinzel Decorative', serif;
     font-weight: 700;
-    font-size: clamp(2.2rem, 7vw, 3.2rem);
+    font-size: clamp(2.1rem, 6.2vw, 3.05rem);
     letter-spacing: 0.01em;
     color: var(--color-ink, #1c1208);
     margin: 0;
@@ -445,7 +769,7 @@ const bioParagraphs = parseProseBlocks(hero.bio);
   /* ── Hero asides row (recruiter note + map invite) ─────────────── */
   /* Mid-width screens: both notes share one centered, wrapping row directly
      under the intro. They shrink a little before the row wraps to a stack.
-     At ≥73rem each note is position:fixed (pinned to its own margin), so this
+     At ≥82rem each note is position:fixed (pinned to its own margin), so this
      wrapper has no in-flow children and its spacing is dropped. */
   .hero-asides {
     display: flex;
@@ -465,7 +789,7 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     flex: 0 1 20rem;
   }
 
-  @media (min-width: 73rem) {
+  @media (min-width: 82rem) {
     .hero-asides {
       margin: 0;
     }
@@ -489,10 +813,14 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     width: fit-content;
     max-width: 22rem;
     margin: 0;
-    padding: 1rem 1.45rem;
+    padding: 1.6rem 1.35rem 1.1rem;
+    isolation: isolate;
+    text-decoration: none;
     background: var(--color-parchment-light, #faf4e6);
-    border: 1px solid var(--color-gold-pale, #c4a96a);
-    box-shadow: 2px 5px 16px rgba(28, 18, 8, 0.16);
+    border: 1px solid rgba(139, 105, 20, 0.45);
+    box-shadow:
+      0 1px 1px rgba(28, 18, 8, 0.08),
+      2px 10px 22px -8px rgba(28, 18, 8, 0.35);
     color: var(--color-ink, #1c1208);
     cursor: pointer;
     transform: rotate(-1deg);
@@ -505,7 +833,84 @@ const bioParagraphs = parseProseBlocks(hero.bio);
   .map-invite:hover,
   .map-invite:focus-visible {
     transform: rotate(0deg) translateY(-3px);
-    box-shadow: 3px 8px 22px rgba(28, 18, 8, 0.22);
+    box-shadow:
+      0 1px 1px rgba(28, 18, 8, 0.08),
+      3px 16px 30px -10px rgba(28, 18, 8, 0.42);
+  }
+
+  /* hairline inner frame, same as the folio's */
+  .map-invite::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(139, 105, 20, 0.3);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* tri-fold creases over a faint chart; the creases soften on hover, as if
+     the map is starting to open */
+  .map-invite-folds {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg,
+        rgba(28, 18, 8, 0.035) 0 33.2%,
+        transparent 33.2% 66.6%,
+        rgba(28, 18, 8, 0.045) 66.6% 100%),
+      linear-gradient(rgba(250, 244, 230, 0.8), rgba(250, 244, 230, 0.8)),
+      url('/maps/old_cool_map.jpg') center / cover;
+    filter: sepia(0.5);
+  }
+
+  .map-invite-folds::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg,
+        transparent 32.6%, rgba(28, 18, 8, 0.12) 33.2%, rgba(255, 255, 255, 0.6) 33.7%, transparent 34.6%,
+        transparent 65.8%, rgba(28, 18, 8, 0.12) 66.6%, rgba(255, 255, 255, 0.6) 67.1%, transparent 68%),
+      linear-gradient(180deg,
+        transparent 49%, rgba(28, 18, 8, 0.1) 50%, rgba(255, 255, 255, 0.55) 50.6%, transparent 52%);
+    transition: opacity 320ms var(--ease-hover);
+  }
+
+  .map-invite:hover .map-invite-folds::after,
+  .map-invite:focus-visible .map-invite-folds::after {
+    opacity: 0.35;
+  }
+
+  /* wax seal holding the fold shut */
+  .map-invite-seal {
+    position: absolute;
+    top: -0.85rem;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-left: -0.875rem;
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+    background:
+      radial-gradient(60% 60% at 38% 32%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%),
+      radial-gradient(120% 120% at 70% 78%, var(--color-wax-deep), var(--color-wax));
+    box-shadow:
+      inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+      0 2px 4px rgba(28, 18, 8, 0.35);
+    font-size: 0.72rem;
+    line-height: 1;
+    color: rgba(255, 236, 226, 0.85);
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+    transform: rotate(-10deg);
+    transition: transform 320ms var(--ease-hover);
+    z-index: 1;
+  }
+
+  .map-invite:hover .map-invite-seal,
+  .map-invite:focus-visible .map-invite-seal {
+    transform: rotate(8deg) scale(1.06);
   }
 
   .map-invite:focus-visible {
@@ -516,6 +921,8 @@ const bioParagraphs = parseProseBlocks(hero.bio);
   /* press feedback — scale an INNER wrapper, never the button (it already
      carries rotate()/translate transforms we must not clobber). */
   .map-invite-content {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -525,19 +932,6 @@ const bioParagraphs = parseProseBlocks(hero.bio);
 
   .map-invite:active .map-invite-content {
     transform: scale(0.97);
-  }
-
-  /* small red wax dot pinning the note */
-  .map-invite-dot {
-    position: absolute;
-    top: -5px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--color-wax);
-    box-shadow: 0 1px 3px rgba(28, 18, 8, 0.4);
   }
 
   .map-invite-main {
@@ -553,11 +947,13 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     font-variant-caps: small-caps;
     font-size: 0.62rem;
     letter-spacing: 0.14em;
-    color: var(--color-ink-muted, #7c6a4e);
+    color: var(--color-wax, #8b1a1a);
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba(139, 105, 20, 0.3);
   }
 
   /* Wide viewports: the SAME element repositions to a fixed side note. */
-  @media (min-width: 73rem) {
+  @media (min-width: 82rem) {
     .map-invite {
       position: fixed;
       top: 50%;
@@ -607,7 +1003,7 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     width: fit-content;
     margin: 0;
     /* opacity-only entrance (like .map-invite) so it never fights the fixed
-       containing block or the note's resting rotate() at ≥73rem */
+       containing block or the note's resting rotate() at ≥82rem */
     animation: plain-fade 0.5s var(--ease-entrance) 0.82s both;
   }
 
@@ -618,22 +1014,44 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     align-items: center;
     gap: 0.4rem;
     max-width: 15rem;
-    padding: 0.85rem 1.35rem 0.8rem;
-    background: var(--color-parchment-light, #faf4e6);
-    border: 1px solid var(--color-gold-pale, #c4a96a);
-    /* shadow cast toward the page centre (note leans off the left edge) */
-    box-shadow: -2px 5px 16px rgba(28, 18, 8, 0.16);
+    padding: 1.15rem 1.2rem 1.25rem 2rem;
+    isolation: isolate;
     color: var(--color-ink, #1c1208);
     text-decoration: none;
     cursor: pointer;
-    transform: rotate(-1.5deg);
-    transition: transform 220ms var(--ease-hover), box-shadow 220ms var(--ease-hover);
+    transform: rotate(-2.5deg);
+    /* drop-shadow (not box-shadow) so the shadow follows the torn edge */
+    filter: drop-shadow(-2px 5px 6px rgba(28, 18, 8, 0.18));
+    transition: transform 220ms var(--ease-hover), filter 220ms var(--ease-hover);
+  }
+
+  /* the slip itself: ruled notebook paper, red margin, torn bottom edge */
+  .hire-note::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg,
+        transparent 1.35rem,
+        rgba(139, 26, 26, 0.38) 1.35rem calc(1.35rem + 1px),
+        transparent calc(1.35rem + 1px)),
+      repeating-linear-gradient(180deg,
+        transparent 0 1.6rem,
+        rgba(124, 106, 78, 0.2) 1.6rem calc(1.6rem + 1px)),
+      #fdf8ec;
+    background-position: 0 0, 0 0.35rem, 0 0;
+    clip-path: polygon(
+      0 0, 100% 0, 100% 93%, 96% 97%, 91% 93.5%, 85% 99%, 79% 94%, 72% 98%,
+      66% 93%, 59% 97.5%, 52% 94%, 45% 99%, 38% 93.5%, 31% 97%, 24% 94%,
+      17% 99%, 10% 93%, 4% 97%, 0 94%
+    );
   }
 
   .hire-note:hover,
   .hire-note:focus-visible {
-    transform: rotate(0deg) translateY(-3px);
-    box-shadow: -3px 8px 22px rgba(28, 18, 8, 0.22);
+    transform: rotate(-0.5deg) translateY(-3px);
+    filter: drop-shadow(-3px 9px 10px rgba(28, 18, 8, 0.24));
   }
 
   .hire-note:focus-visible {
@@ -641,17 +1059,22 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     outline-offset: 4px;
   }
 
-  /* red wax dot pinning the note (matches .map-invite-dot) */
-  .hire-note-dot {
+  /* strip of old paper tape holding the slip to the page */
+  .hire-tape {
     position: absolute;
-    top: -5px;
+    top: -0.6rem;
     left: 50%;
-    transform: translateX(-50%);
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--color-wax);
-    box-shadow: 0 1px 3px rgba(28, 18, 8, 0.4);
+    width: 4.4rem;
+    height: 1.25rem;
+    margin-left: -2.2rem;
+    background: rgba(214, 192, 140, 0.62);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    transform: rotate(4deg);
+    /* ragged torn ends */
+    clip-path: polygon(
+      0 8%, 4% 0, 96% 6%, 100% 0, 97% 30%, 100% 55%, 96% 78%, 100% 100%,
+      4% 94%, 0 100%, 3% 70%, 0 45%, 4% 22%
+    );
   }
 
   .hire-note-scribble {
@@ -699,29 +1122,27 @@ const bioParagraphs = parseProseBlocks(hero.bio);
 
   .hire-chips {
     display: flex;
-    gap: 0.5rem;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding-left: 0.6rem;
   }
 
   .hire-chip {
     font-family: 'Cinzel', serif;
     font-variant-caps: small-caps;
-    font-size: 0.64rem;
+    font-size: 0.7rem;
     letter-spacing: 0.1em;
     color: var(--color-ink-muted, #7c6a4e);
-    text-decoration: none;
-    padding: 0.28rem 0.65rem;
-    border: 1px solid var(--color-gold-pale, #c4a96a);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-parchment-light, #faf4e6) 86%, transparent);
-    transition: color 180ms var(--ease-hover), border-color 180ms var(--ease-hover),
-      background-color 180ms var(--ease-hover);
+    text-decoration: underline dotted;
+    text-decoration-color: rgba(139, 105, 20, 0.55);
+    text-underline-offset: 4px;
+    transition: color 180ms var(--ease-hover), text-decoration-color 180ms var(--ease-hover);
   }
 
   .hire-chip:hover,
   .hire-chip:focus-visible {
     color: var(--color-gold, #8b6914);
-    border-color: var(--color-gold, #8b6914);
-    background-color: rgba(196, 169, 106, 0.12);
+    text-decoration-color: var(--color-gold, #8b6914);
   }
 
   .hire-chip:focus-visible {
@@ -729,8 +1150,12 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     outline-offset: 3px;
   }
 
+  .hire-chip-sep {
+    color: var(--color-gold-pale, #c4a96a);
+  }
+
   /* Wide viewports: pin to the LEFT margin, mirroring the fixed .map-invite. */
-  @media (min-width: 73rem) {
+  @media (min-width: 82rem) {
     .hire-notes {
       position: fixed;
       top: 50%;
@@ -756,84 +1181,338 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     }
   }
 
-  /* ── Destination list ─────────────────────────────────────────── */
-  .plain-list {
-    display: block;
-    border-top: 1px solid rgba(28, 18, 8, 0.12);
+  /* ── Phones: both notes share one compact row ───────────────────
+     Stacked full-size they ate ~270px of a phone screen and outweighed the
+     bio. Side by side, smaller type, less tilt. */
+  @media (max-width: 40rem) {
+    .hero-asides {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin: 0.5rem auto 2.2rem;
+    }
+
+    .hero-asides .hire-notes,
+    .hero-asides .map-invite {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .hire-notes {
+      width: auto;
+      gap: 0.45rem;
+    }
+
+    .hire-note {
+      width: 100%;
+      max-width: none;
+      padding: 0.85rem 0.6rem 1rem 1.35rem;
+      gap: 0.25rem;
+      transform: rotate(-2deg);
+    }
+
+    .hire-note::before {
+      background-size: auto, auto 1.25rem, auto;
+      background-image:
+        linear-gradient(90deg,
+          transparent 0.85rem,
+          rgba(139, 26, 26, 0.38) 0.85rem calc(0.85rem + 1px),
+          transparent calc(0.85rem + 1px)),
+        repeating-linear-gradient(180deg,
+          transparent 0 1.25rem,
+          rgba(124, 106, 78, 0.2) 1.25rem calc(1.25rem + 1px));
+    }
+
+    .hire-note-scribble {
+      font-size: 1.08rem;
+    }
+
+    .hire-note-cta {
+      font-size: 0.58rem;
+    }
+
+    .hire-tape {
+      width: 3.2rem;
+      height: 0.95rem;
+      margin-left: -1.6rem;
+      top: -0.45rem;
+    }
+
+    .hire-chips {
+      padding-left: 0;
+      gap: 0.35rem;
+    }
+
+    .hire-chip {
+      font-size: 0.62rem;
+    }
+
+    .map-invite {
+      width: auto;
+      max-width: none;
+      padding: 1.15rem 0.7rem 0.75rem;
+      transform: rotate(1.25deg);
+    }
+
+    .map-invite-content {
+      gap: 0.25rem;
+    }
+
+    .map-invite-main {
+      font-size: 0.84rem;
+      line-height: 1.3;
+    }
+
+    .map-invite-sub {
+      font-size: 0.56rem;
+      letter-spacing: 0.1em;
+      padding-top: 0.35rem;
+    }
+
+    .map-invite-seal {
+      width: 1.4rem;
+      height: 1.4rem;
+      margin-left: -0.7rem;
+      top: -0.7rem;
+      font-size: 0.6rem;
+    }
   }
 
-  .plain-item {
+  /* very narrow phones (≤340px): stack again, but keep the compact sizes */
+  @media (max-width: 21.25rem) {
+    .hero-asides {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero-asides .hire-notes,
+    .hero-asides .map-invite {
+      flex: 0 1 15rem;
+    }
+  }
+
+  /* ── Contents (destination list) ───────────────────────────────── */
+  /* Set like the contents page of an old atlas: plain label, dotted
+     leader, the room's themed name where a page number would sit. Hover
+     brings in a manicule (☞) and an ink underline drawn by hand. */
+  .toc-title {
+    margin: 0 0 1.4rem;
+    text-align: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+    color: var(--color-ink, #1c1208);
+    animation: plain-fade 0.5s ease 0.72s both;
+  }
+
+  .toc-title::after {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    margin: 0.7rem auto 0;
+    background: var(--color-gold, #8b6914);
+  }
+
+  .toc {
     position: relative;
-    display: block;
-    /* permanent left gutter so the fleuron HANGS in the margin and the title
-       never shifts on hover (idea #12) — only the mark + wash animate. */
-    padding: 1.3rem 0.25rem 1.3rem 1.85rem;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(28, 18, 8, 0.12);
-    transition: background-color 240ms var(--ease-hover);
-    /* staggered entrance — follows the header/invite sequence */
-    animation: plain-fade-up 0.5s var(--ease-entrance) both;
-    animation-delay: calc(0.75s + var(--i, 0) * 0.06s);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  /* hand-drawn fleuron that slides in on hover, like a margin mark */
-  .plain-item::before {
-    content: '❧';
+  .toc-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    align-items: baseline;
+    padding: 0.75rem 0.25rem 0.8rem;
+    text-decoration: none;
+    color: var(--color-ink, #1c1208);
+    animation: plain-fade-up 0.5s var(--ease-entrance) both;
+    animation-delay: calc(0.8s + var(--i, 0) * 0.06s);
+  }
+
+  /* manicule — the reader's pointing hand, slides in from the margin */
+  .toc-row::before {
+    content: '☞';
     position: absolute;
-    left: 0.1rem;
-    top: 1.25rem;
-    font-family: 'Cinzel', serif;
-    font-size: 1rem;
+    left: -2rem;
+    top: 0.72rem;
+    font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Apple Symbols', serif;
+    font-size: 1.35rem;
     line-height: 1;
-    color: var(--color-gold, #8b6914);
+    color: var(--color-ink, #1c1208);
     opacity: 0;
     transform: translateX(-8px);
-    transition: opacity 220ms ease, transform 220ms ease;
+    transition: opacity 200ms ease, transform 260ms var(--ease-hover);
     pointer-events: none;
   }
 
-  .plain-item:hover,
-  .plain-item:focus-visible {
-    background-color: rgba(196, 169, 106, 0.09);
-  }
-
-  .plain-item:hover::before,
-  .plain-item:focus-visible::before {
-    opacity: 0.85;
+  .toc-row:hover::before,
+  .toc-row:focus-visible::before {
+    opacity: 0.8;
     transform: translateX(0);
   }
 
-  .plain-item-name {
-    display: block;
-    font-family: 'Cinzel', serif;
-    font-variant-caps: small-caps;
-    font-size: 1.05rem;
-    letter-spacing: 0.03em;
-    color: var(--color-ink, #1c1208);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 4px;
-    transition: color 200ms ease, text-decoration-color 200ms ease;
+  .toc-row:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
 
-  .plain-item-desc {
-    display: block;
+  .toc-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: var(--color-gold, #8b6914);
+    letter-spacing: 0.04em;
+  }
+
+  .toc-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .toc-label {
+    position: relative;
+    font-family: 'Crimson Text', serif;
+    font-weight: 600;
+    font-size: 1.32rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .toc-ext {
+    font-weight: 400;
+    font-size: 0.85em;
+    color: var(--color-gold, #8b6914);
+    margin-left: 0.15em;
+  }
+
+  /* hand-ruled underline, drawn on hover */
+  .toc-ink {
+    position: absolute;
+    left: -2%;
+    bottom: -0.32em;
+    width: 104%;
+    height: 0.5em;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .toc-ink path {
+    fill: none;
+    stroke: var(--color-wax, #8b1a1a);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 110;
+    stroke-dashoffset: 110;
+    transition: stroke-dashoffset 420ms var(--ease-entrance);
+  }
+
+  .toc-row:hover .toc-ink path,
+  .toc-row:focus-visible .toc-ink path {
+    stroke-dashoffset: 0;
+  }
+
+  .toc-leader {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 2px dotted rgba(124, 106, 78, 0.4);
+    transform: translateY(-0.3em);
+    transition: border-color 220ms ease;
+  }
+
+  .toc-row:hover .toc-leader,
+  .toc-row:focus-visible .toc-leader {
+    border-color: rgba(139, 105, 20, 0.75);
+  }
+
+  .toc-room {
+    font-family: 'IM Fell English', 'Crimson Text', serif;
+    font-style: italic;
+    font-size: 0.98rem;
+    color: var(--color-ink-muted, #7c6a4e);
+    white-space: nowrap;
+    transition: color 220ms ease;
+  }
+
+  .toc-row:hover .toc-room,
+  .toc-row:focus-visible .toc-room {
+    color: var(--color-gold, #8b6914);
+  }
+
+  .toc-desc {
+    grid-column: 2;
+    margin-top: 0.15rem;
     font-family: 'Crimson Text', serif;
     font-size: 0.95rem;
+    line-height: 1.45;
     color: var(--color-ink-muted, #7c6a4e);
-    margin-top: 0.3rem;
-    line-height: 1.6;
+    max-width: 30rem;
   }
 
-  .plain-item:hover .plain-item-name,
-  .plain-item:focus-visible .plain-item-name {
-    color: var(--color-gold, #8b6914);
-    text-decoration-color: currentColor;
+  /* one handwritten margin note — a person's mark, not a UI badge */
+  .toc-note {
+    position: absolute;
+    top: -2.1rem;
+    right: 0.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.15rem;
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--color-wax, #8b1a1a);
+    transform: rotate(-6deg);
+    pointer-events: none;
+    animation: plain-fade 0.6s ease 1.5s both;
   }
 
-  .plain-item:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: 3px;
+  .toc-note svg {
+    width: 2.1rem;
+    height: 1.6rem;
+    margin-top: 0.55rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 40rem) {
+    .toc-room,
+    .toc-leader {
+      display: none;
+    }
+
+    .toc-label {
+      white-space: normal;
+    }
+
+    .toc-note {
+      right: 0;
+      top: -0.6rem;
+    }
+
+    .toc-note svg {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-row,
+    .toc-title,
+    .toc-note {
+      animation: none;
+    }
+
+    .toc-row::before,
+    .toc-ink path {
+      transition: none;
+    }
   }
 
   /* ── Footer ────────────────────────────────────────────────────── */
@@ -946,9 +1625,38 @@ const bioParagraphs = parseProseBlocks(hero.bio);
     margin: 1rem 0 0;
   }
 
+  @media (max-width: 48rem) {
+    .plain {
+      padding: 0;
+    }
+
+    .plain-inner {
+      padding: 3.5rem 2rem 3rem;
+      border-left: 0;
+      border-right: 0;
+      box-shadow: none;
+    }
+  }
+
   @media (max-width: 480px) {
     .plain-inner {
-      padding: 3.5rem 1.25rem 3rem;
+      padding: 3rem 1.4rem 2.75rem;
+    }
+
+    .plain-inner::before {
+      inset: 8px;
+    }
+
+    .folio-corner {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plain-rose,
+    .plain-rhumbs,
+    .plain-illo {
+      animation: none;
     }
   }
 </style>

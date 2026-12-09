@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "title": "Fellow Explorers",
+  "intro": "check out these really cool people",
+  "people": [
+    { "name": "Arya", "href": "https://www.linkedin.com/in/arya-p-ai/" },
+    { "name": "Anaya", "href": "https://anayamandal.com/" },
+    { "name": "Kaustubh", "href": "https://www.kaustubhais.com/" },
+    { "name": "Jeremy", "href": "https://jeremykintana.com/" }
+  ]
+}

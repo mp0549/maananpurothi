@@ -17,6 +17,7 @@
  */
 import destinations from '@/data/map.json';
 import hero from '@/data/hero.json';
+import explorers from '@/data/explorers.json';
 import { parseProseBlocks } from '@/lib/prose';
 
 const connectLinks = hero.connect;
@@ -63,6 +64,25 @@ const cards = [
   ...ORDER.map((id) => destinations.find((d) => d.id === id)).filter(Boolean),
   ...destinations.filter((d) => !ORDER.includes(d.id)),
 ] as typeof destinations;
+
+/* ── Fellow Explorers (map key) ─────────────────────────────────────
+   Hidden until src/data/explorers.json has "enabled": true. Each person
+   gets a map-legend symbol (cycled) and a short "where to find them". */
+const KEY_SYMBOLS = [
+  '<circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.6" class="key-fill"/>', // settlement
+  '<path d="M1.5 13.5 6.5 4l3 5.5 1.5-2.5 3.5 6.5z"/><path d="M5 6.8l1.5.9 1.4-.8"/>', // peaks
+  '<path d="M8 1.5 9.5 6.5 14.5 8 9.5 9.5 8 14.5 6.5 9.5 1.5 8 6.5 6.5z" class="key-fill"/>', // star
+  '<path d="M4 14.5V2"/><path d="M4 2.5h8.5l-2.2 3 2.2 3H4"/>', // flag
+];
+const whereToFind = (href: string) => {
+  try {
+    const host = new URL(href).hostname.replace(/^www\./, '');
+    return host.endsWith('linkedin.com') ? 'on LinkedIn' : host;
+  } catch {
+    return href;
+  }
+};
+const explorerList = explorers.enabled ? explorers.people : [];
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 ---
@@ -232,6 +252,26 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
         ))}
       </ol>
     </nav>
+
+    {explorerList.length > 0 && (
+      <section class="key" aria-labelledby="key-title">
+        <h2 class="key-title" id="key-title">{explorers.title}</h2>
+        <p class="key-intro">{explorers.intro}</p>
+        <ul class="key-list">
+          {explorerList.map((p, i) => (
+            <li>
+              <a class="key-item" href={p.href} target="_blank" rel="noopener">
+                <svg class="key-symbol" viewBox="0 0 16 16" aria-hidden="true" set:html={KEY_SYMBOLS[i % KEY_SYMBOLS.length]} />
+                <span class="key-name">{p.name}</span>
+                <span class="key-leader" aria-hidden="true"></span>
+                <span class="key-where">{whereToFind(p.href)}</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <footer class="plain-footer">
       <div class="plain-seal" aria-hidden="true">
@@ -1511,6 +1551,160 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 
     .toc-row::before,
     .toc-ink path {
+      transition: none;
+    }
+  }
+
+  /* ── Fellow Explorers: set like the legend box on an old chart ─── */
+  .key {
+    position: relative;
+    margin: 3.25rem auto 0;
+    max-width: 30rem;
+    padding: 1.6rem 1.5rem 1.1rem;
+    border: 1px solid rgba(139, 105, 20, 0.55);
+    outline: 1px solid rgba(139, 105, 20, 0.28);
+    outline-offset: 3px;
+    background:
+      linear-gradient(rgba(250, 244, 230, 0.86), rgba(250, 244, 230, 0.86)),
+      url('/maps/old_cool_map.jpg') center / cover;
+    animation: plain-fade 0.6s ease 1.1s both;
+  }
+
+  /* title sits ON the top rule, like a cartouche label */
+  .key-title {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    margin: 0;
+    padding: 0 0.85rem;
+    white-space: nowrap;
+    background: var(--color-parchment-light, #faf4e6);
+    font-family: 'Cinzel', serif;
+    font-weight: 400;
+    font-size: 0.82rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ink, #1c1208);
+  }
+
+  .key-intro {
+    margin: 0 0 0.9rem;
+    text-align: center;
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    line-height: 1.1;
+    color: var(--color-wax, #8b1a1a);
+    transform: rotate(-1.5deg);
+  }
+
+  .key-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.6rem;
+  }
+
+  .key-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.42rem 0;
+    text-decoration: none;
+    color: var(--color-ink, #1c1208);
+  }
+
+  .key-symbol {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    align-self: center;
+    fill: none;
+    stroke: var(--color-ink, #1c1208);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: stroke 200ms ease, transform 260ms var(--ease-hover);
+  }
+
+  .key-symbol :global(.key-fill) {
+    fill: var(--color-ink, #1c1208);
+    transition: fill 200ms ease;
+  }
+
+  .key-name {
+    font-family: 'Crimson Text', serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .key-leader {
+    flex: 1;
+    min-width: 0.75rem;
+    border-bottom: 1px dotted rgba(124, 106, 78, 0.5);
+    transform: translateY(-0.25em);
+  }
+
+  .key-where {
+    font-family: 'IM Fell English', 'Crimson Text', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--color-ink-muted, #7c6a4e);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    transition: color 200ms ease;
+  }
+
+  .key-item:hover .key-symbol,
+  .key-item:focus-visible .key-symbol {
+    stroke: var(--color-wax, #8b1a1a);
+    transform: scale(1.18) rotate(-8deg);
+  }
+
+  .key-item:hover .key-symbol :global(.key-fill),
+  .key-item:focus-visible .key-symbol :global(.key-fill) {
+    fill: var(--color-wax, #8b1a1a);
+  }
+
+  .key-item:hover .key-name,
+  .key-item:focus-visible .key-name {
+    text-decoration-color: var(--color-wax, #8b1a1a);
+  }
+
+  .key-item:hover .key-where,
+  .key-item:focus-visible .key-where {
+    color: var(--color-gold, #8b6914);
+  }
+
+  .key-item:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 40rem) {
+    .key {
+      padding: 1.5rem 1.1rem 0.9rem;
+    }
+
+    .key-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .key {
+      animation: none;
+    }
+
+    .key-symbol {
       transition: none;
     }
   }

@@ -590,44 +590,18 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     margin: 0 auto;
     padding: 4rem 3.25rem 3.5rem;
     background:
-      radial-gradient(120% 80% at 50% 0%, rgba(253, 247, 232, 0.9), rgba(247, 237, 214, 0.85) 70%),
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 252, 244, 0.9), rgba(250, 244, 230, 0.82) 70%),
       var(--color-parchment-light, #faf4e6);
-    border: 1px solid rgba(139, 105, 20, 0.38);
+    border: 1px solid rgba(139, 105, 20, 0.28);
     box-shadow:
-      0 1px 2px rgba(28, 18, 8, 0.06),
-      0 24px 60px -28px rgba(28, 18, 8, 0.38),
-      inset 0 0 14px rgba(110, 74, 20, 0.16),
-      inset 0 0 90px rgba(139, 98, 30, 0.2);
+      0 1px 3px rgba(28, 18, 8, 0.1),
+      0 6px 22px -6px rgba(28, 18, 8, 0.2),
+      0 28px 64px -24px rgba(28, 18, 8, 0.48),
+      inset 0 0 60px rgba(139, 105, 20, 0.07);
     /* opacity-only entrance: a transform here would establish a containing
        block for the ≥1280px fixed .map-invite descendant and pin it to this
        40rem column instead of the viewport. The header carries the fade-up. */
     animation: plain-fade 0.5s ease both;
-  }
-
-  /* Age on the sheet itself: paper grain, toned corners, a few faint foxing
-     spots and water stains. z-index -1 keeps it above the folio background but
-     beneath the text (.plain-inner is its own stacking context). */
-  .plain-inner::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(26rem 20rem at 0% 0%, rgba(139, 94, 30, 0.38), transparent 70%),
-      radial-gradient(22rem 26rem at 100% 100%, rgba(139, 94, 30, 0.42), transparent 70%),
-      radial-gradient(16rem 14rem at 100% 0%, rgba(139, 94, 30, 0.24), transparent 70%),
-      radial-gradient(18rem 14rem at 0% 100%, rgba(139, 94, 30, 0.26), transparent 70%),
-      radial-gradient(7rem 6.5rem at 91% 31%, transparent 86%, rgba(122, 78, 22, 0.24) 95%, transparent 100%),
-      radial-gradient(5rem 5.5rem at 5% 67%, transparent 84%, rgba(122, 78, 22, 0.2) 94%, transparent 100%),
-      radial-gradient(5px 4px at 7% 22%, rgba(122, 78, 22, 0.45), transparent),
-      radial-gradient(8px 7px at 94% 58%, rgba(122, 78, 22, 0.35), transparent),
-      radial-gradient(4px 4px at 89% 12%, rgba(122, 78, 22, 0.45), transparent),
-      radial-gradient(7px 6px at 12% 88%, rgba(122, 78, 22, 0.38), transparent),
-      radial-gradient(4px 5px at 80% 93%, rgba(122, 78, 22, 0.42), transparent),
-      url('/textures/parchment_texture2-small.webp') 50% 0 / 100% auto;
-    mix-blend-mode: multiply;
-    opacity: 0.24;
   }
 
   /* inner hairline frame, like a ruled map border */

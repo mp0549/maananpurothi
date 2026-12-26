@@ -2,14 +2,14 @@
 /**
  * PlainArchives.astro — the simple-first hero landing (state: "simple").
  *
- * Every visit opens here now: a conventional, professional hero (eyebrow,
- * name, gold rule, roles, bio) over a centered column of destinations on
+ * Every visit opens here now: a conventional, professional hero (name,
+ * roles, email, compass, bio) over a centered column of destinations on
  * parchment. The interactive map is opt-in via the "map invitation" — a
  * pinned parchment note (#simple-swear-btn) that runs the ceremony.
  *
  * Reads src/data/map.json directly (same destinations MarauderMap uses) so
  * the simple route and the map route never drift out of sync. All hero copy
- * (eyebrow, name, roles, bio, the map-invite text, connect links) lives in
+ * (name, roles, email, bio, the map-invite text, connect links) lives in
  * src/data/hero.json.
  *
  * NB: #simple-swear-btn lives here (moved out of index.astro); index.astro
@@ -142,34 +142,43 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     ))}
 
     <header class="plain-header">
-      <svg class="plain-rose" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-        <circle r="96" class="rose-ring" />
-        <circle r="90" class="rose-ring rose-ring-thin" />
-        {roseTicks.map((t) => <line {...t} class="rose-tick" />)}
-        <circle r="62" class="rose-ring rose-ring-thin" />
-        {rosePoints.map(({ a, len, w }) => (
-          <g>
-            <polygon points={`0,0 ${pt(a, len)} ${pt(a - 90, w)}`} class="rose-dark" />
-            <polygon points={`0,0 ${pt(a, len)} ${pt(a + 90, w)}`} class="rose-light" />
-          </g>
-        ))}
-        <!-- turns toward the cursor; see the script below -->
-        <polygon id="rose-needle" class="rose-needle" points="0,-74 5.5,0 -5.5,0" />
-        <circle r="5" class="rose-hub" />
-        <text x="0" y="-70" class="rose-n" text-anchor="middle" dominant-baseline="middle">N</text>
-      </svg>
-
-      <p class="plain-eyebrow">
-        <span class="plain-eyebrow-flourish" aria-hidden="true"></span>
-        {hero.eyebrow}
-        <span class="plain-eyebrow-flourish" aria-hidden="true"></span>
-      </p>
-      <h1 class="plain-name">{hero.name}</h1>
-      <!-- Spelled out on purpose ([at]/[dot]); a span so .plain-bio:nth-of-type
-           delays don't shift. -->
-      <span class="plain-email">{hero.email}</span>
-      <span class="plain-rule" aria-hidden="true"></span>
-      <p class="plain-roles">{hero.roles}</p>
+      <!-- Set like the top of a letter: name at the left margin, compass at the
+           right, level with it. -->
+      <div class="plain-masthead">
+        <div>
+          <h1 class="plain-name">{hero.name}</h1>
+          <p class="sr-only">{hero.roles.join(", ")}</p>
+          <!-- Spelled out on purpose ([at]/[dot]). -->
+          <p class="plain-email">{hero.email}</p>
+        </div>
+        <svg class="plain-rose" viewBox="-128 -128 256 256" aria-hidden="true" focusable="false">
+          <!-- the three roles, engraved around the rim (upper left, upper
+               right, bottom); north keeps the top to itself -->
+          <defs>
+            <path id="rim-over" d="M0 105A105 105 0 0 1 0-105A105 105 0 0 1 0 105" />
+            <path id="rim-under" d="M0-121A121 121 0 0 0 0 121A121 121 0 0 0 0-121" />
+          </defs>
+          {hero.roles.map((role, i) => (
+            <text class="rose-role" text-anchor="middle">
+              <textPath href={i === 2 ? '#rim-under' : '#rim-over'} startOffset={['33.33%', '66.67%', '50%'][i]}>{role}</textPath>
+            </text>
+          ))}
+          <circle r="96" class="rose-ring" />
+          <circle r="90" class="rose-ring rose-ring-thin" />
+          {roseTicks.map((t) => <line {...t} class="rose-tick" />)}
+          <circle r="62" class="rose-ring rose-ring-thin" />
+          {rosePoints.map(({ a, len, w }) => (
+            <g>
+              <polygon points={`0,0 ${pt(a, len)} ${pt(a - 90, w)}`} class="rose-dark" />
+              <polygon points={`0,0 ${pt(a, len)} ${pt(a + 90, w)}`} class="rose-light" />
+            </g>
+          ))}
+          <!-- turns toward the cursor; see the script below -->
+          <polygon id="rose-needle" class="rose-needle" points="0,-74 5.5,0 -5.5,0" />
+          <circle r="5" class="rose-hub" />
+          <text x="0" y="-70" class="rose-n" text-anchor="middle" dominant-baseline="middle">N</text>
+        </svg>
+      </div>
       {bioParagraphs.map((parts) => (
         <p class="plain-bio">
           {parts.map((part) => {
@@ -491,6 +500,8 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 
   /* ── Page-level cartography (rhumb lines + margin illustrations) ── */
   .plain {
+    --rose-size: 10rem;
+    --sheet-pad: 3.25rem;
     overflow-x: clip; /* rhumb SVG + illustrations may poke past the edges */
     /* padding (not the folio's margin) so the gap can't collapse out of
        .plain and show the body colour above/below the page */
@@ -499,8 +510,9 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 
   .plain-rhumbs {
     position: absolute;
-    left: 50%;
-    top: 11.5rem; /* ≈ the compass rose's centre */
+    /* the compass rose's centre: right end of the 34rem masthead */
+    left: calc(50% + min(17rem, 50% - var(--sheet-pad)) - var(--rose-size) / 2);
+    top: calc(7.5rem + var(--rose-size) / 2);
     width: 2400px;
     height: 2400px;
     margin: -1200px 0 0 -1200px;
@@ -651,14 +663,13 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   .folio-corner-bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
   .folio-corner-br { bottom: 20px; right: 20px; transform: scale(-1, -1); }
 
-  /* ── Compass rose crowning the header ──────────────────────────── */
+  /* ── Compass rose, right of the name ───────────────────────────── */
   .plain-rose {
     display: block;
-    width: 6.5rem;
-    height: 6.5rem;
-    margin: 0 auto 1.1rem;
+    flex-shrink: 0;
+    width: var(--rose-size);
+    height: var(--rose-size);
     overflow: visible;
-    animation: rose-in 1.2s var(--ease-entrance) both;
   }
 
   .rose-ring {
@@ -703,6 +714,12 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     stroke-width: 1.2;
   }
 
+  .rose-role {
+    font-family: 'IM Fell English', serif;
+    font-size: 24px;
+    fill: var(--color-ink, #1c1208);
+  }
+
   .rose-n {
     font-family: 'Cinzel', serif;
     font-weight: 700;
@@ -712,49 +729,6 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     stroke: var(--color-parchment-light, #faf4e6);
     stroke-width: 4px;
   }
-
-  @keyframes rose-in {
-    from {
-      opacity: 0;
-      transform: rotate(-35deg) scale(0.85);
-    }
-    to {
-      opacity: 1;
-      transform: rotate(0) scale(1);
-    }
-  }
-
-  .plain-eyebrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.85rem;
-  }
-
-  .plain-eyebrow-flourish {
-    display: inline-block;
-    width: 2.5rem;
-    height: 1px;
-    background: linear-gradient(to right, transparent, currentColor);
-    position: relative;
-  }
-
-  .plain-eyebrow-flourish:last-child {
-    background: linear-gradient(to left, transparent, currentColor);
-  }
-
-  .plain-eyebrow-flourish::after {
-    content: '';
-    position: absolute;
-    top: -2px;
-    width: 5px;
-    height: 5px;
-    background: currentColor;
-    transform: rotate(45deg);
-  }
-
-  .plain-eyebrow-flourish:first-child::after { right: -3px; }
-  .plain-eyebrow-flourish:last-child::after { left: -3px; }
 
   @keyframes plain-fade {
     from {
@@ -778,106 +752,49 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 
   @media (prefers-reduced-motion: reduce) {
     .plain-inner,
-    .plain-header,
-    .plain-eyebrow,
-    .plain-name,
-    .plain-email,
-    .plain-rule,
-    .plain-roles,
-    .plain-bio,
     .map-invite {
       animation: none;
     }
-
-    /* render the ruled line full-width and static */
-    .plain-rule {
-      clip-path: none;
-      opacity: 1;
-    }
-
   }
 
   /* ── Header ────────────────────────────────────────────────────── */
-  /* Each child animates on its own delay so the header assembles in a
-     readable sequence (eyebrow → name → rule → roles → bio). Transforms live
-     on header CHILDREN — never on .plain/.plain-inner — so the fixed note's
-     containing block is untouched. */
+  /* The header arrives with the sheet, all at once; only the compass needle
+     moves. No transforms on .plain/.plain-inner, so the fixed notes keep the
+     viewport as their containing block. */
   .plain-header {
-    text-align: center;
     margin-bottom: 2.5rem;
   }
 
-  .plain-eyebrow,
-  .plain-name,
-  .plain-roles,
-  .plain-bio {
-    animation: plain-fade-up 0.6s var(--ease-entrance) both;
+  .plain-masthead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-width: 34rem; /* same measure as the bio, so the left edges line up */
+    margin: 0 auto;
   }
 
-  .plain-eyebrow {
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--color-gold);
-    margin: 0 0 0.9rem;
-    animation-delay: 0.1s;
+  .plain-masthead > div {
+    flex: 1;
+    min-width: 0;
   }
 
   .plain-name {
     font-family: 'Cinzel Decorative', serif;
     font-weight: 700;
-    font-size: clamp(2.1rem, 6.2vw, 3.05rem);
+    font-size: clamp(1.9rem, 9.4vw, 3.6rem);
     letter-spacing: 0.01em;
     color: var(--color-ink, #1c1208);
     margin: 0;
-    line-height: 1.1;
-    text-wrap: balance;
-    animation-delay: 0.2s;
-  }
-
-  /* the one sharp wax-red accent on the page's most important word */
-  .plain-name::after {
-    content: '.';
-    color: var(--color-wax);
+    line-height: 1.05;
   }
 
   .plain-email {
-    display: block;
-    margin-top: 0.6rem;
+    margin: 0.75rem 0 0;
     font-family: 'Crimson Text', serif;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     line-height: 1.4;
-    color: var(--color-ink-muted, #7c6a4e);
     color: color-mix(in srgb, var(--color-ink-muted) 75%, var(--color-ink));
-    animation: plain-fade-up 0.6s var(--ease-entrance) 0.28s both;
-  }
-
-  .plain-rule {
-    display: block;
-    width: 100%;
-    height: 1px;
-    margin: 1.1rem 0 1rem;
-    background: linear-gradient(
-      to right,
-      transparent,
-      var(--color-gold-pale, #c4a96a) 20%,
-      var(--color-gold, #8b6914) 50%,
-      var(--color-gold-pale, #c4a96a) 80%,
-      transparent
-    );
-    /* drawn outward from the center, like a line being ruled under the name */
-    animation: rule-draw 0.7s var(--ease-entrance) 0.32s both;
-  }
-
-  .plain-roles {
-    font-family: 'Cinzel', serif;
-    font-size: 0.8rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-ink-muted, #635237);
-    margin: 0.9rem 0 0;
-    animation-delay: 0.44s;
   }
 
   .plain-bio {
@@ -887,40 +804,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     color: var(--color-ink, #1c1208);
     max-width: 34rem;
     margin: 1.4rem auto 0;
-    /* left-aligned "notebook entry" block — intentional break from the
-       centered header above it (idea #6, on trial). */
-    text-align: left;
     text-wrap: pretty;
-    animation-delay: 0.54s;
-  }
-
-  .plain-bio:nth-of-type(2) {
-    animation-delay: 0.62s;
-  }
-  .plain-bio:nth-of-type(3) {
-    animation-delay: 0.7s;
-  }
-
-  /* illuminated versal on the opening paragraph */
-  .plain-bio:first-of-type::first-letter {
-    float: left;
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 3.1em;
-    line-height: 0.72;
-    padding: 0.05em 0.12em 0 0;
-    color: var(--color-gold, #8b6914);
-    text-shadow: 0 1px 0 rgba(250, 244, 230, 0.6);
-  }
-
-  @keyframes rule-draw {
-    from {
-      opacity: 0;
-      clip-path: inset(0 50% 0 50%);
-    }
-    to {
-      opacity: 1;
-      clip-path: inset(0 0 0 0);
-    }
   }
 
   /* ── Inline glossary term + tooltip (from `[term|definition]`) ──── */
@@ -1540,23 +1424,14 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
      leader, the room's themed name where a page number would sit. Hover
      brings in a manicule (☞) and an ink underline drawn by hand. */
   .toc-title {
-    margin: 0 0 1.4rem;
-    text-align: center;
+    /* starts on the bio's left edge; .toc-row's labels do too when there's room */
+    margin: 0 0 0.9rem max(0px, (100% - 34rem) / 2);
     font-family: 'Cinzel Decorative', serif;
     font-weight: 400;
-    font-size: 1.15rem;
-    letter-spacing: 0.12em;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
     color: var(--color-ink, #1c1208);
     animation: plain-fade 0.5s ease 0.72s both;
-  }
-
-  .toc-title::after {
-    content: '';
-    display: block;
-    width: 2.5rem;
-    height: 1px;
-    margin: 0.7rem auto 0;
-    background: var(--color-gold, #8b6914);
   }
 
   .toc {
@@ -1569,7 +1444,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   .toc-row {
     position: relative;
     display: grid;
-    grid-template-columns: 2.4rem 1fr;
+    grid-template-columns: 2.5rem 1fr;
     align-items: baseline;
     padding: 0.75rem 0.25rem 0.8rem;
     text-decoration: none;
@@ -2038,6 +1913,28 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   }
 
   @media (max-width: 480px) {
+    .plain {
+      --rose-size: 7rem;
+    }
+
+    /* name beside the compass, email on its own row below both */
+    .plain-masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0 0.5rem;
+    }
+
+    .plain-masthead > div {
+      display: contents;
+    }
+
+    .plain-email {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-top: 0.4rem;
+    }
+
     .plain-inner {
       padding: 3rem 1.4rem 2.75rem;
     }
@@ -2052,7 +1949,6 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .plain-rose,
     .plain-rhumbs,
     .plain-illo {
       animation: none;

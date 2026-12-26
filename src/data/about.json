@@ -1,6 +1,6 @@
 {
   "caption": {
-    "roles": "Engineer ♦ Researcher ♦ Generalist",
+    "roles": ["Engineer", "Researcher", "Generalist"],
     "location": "Madison, Wisconsin"
   },
   "sections": [

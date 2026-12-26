@@ -43,7 +43,7 @@ function splitLead(text: string, mark: '.' | '?'): [string, string] {
             <img src="/accents/nobg/ship1-nobg.png" alt="" decoding="async" />
           </div>
           <p class="bookplate-name">Maanan Purothi</p>
-          <p class="bookplate-roles">{caption.roles.replaceAll(" ♦", "\u00a0♦")}</p>
+          <ul class="bookplate-roles">{caption.roles.map((role) => <li>{role}</li>)}</ul>
           <p class="bookplate-place">{caption.location}</p>
         </div>
 

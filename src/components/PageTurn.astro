@@ -88,6 +88,19 @@
       };
     }
 
+    // The menu, the map and the editor don't turn. Left alone, the browser sets
+    // the turn up anyway, cancels it on arrival and logs an error there that no
+    // script can catch; so call it off on the way out.
+    window.addEventListener('pageswap', function (event) {
+      var turn = event.viewTransition;
+      var to = event.activation && event.activation.entry && event.activation.entry.url;
+      if (!turn || !to) return;
+      if (/^\/(map|map-preview|greenhouse\/edit)?\/?$/.test(new URL(to).pathname)) {
+        turn.ready.catch(function () {});
+        turn.skipTransition();
+      }
+    });
+
     window.addEventListener('pagereveal', function (event) {
       var turn = event.viewTransition;
       if (!turn) return;

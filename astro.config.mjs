@@ -19,7 +19,7 @@ export default defineConfig({
   output: 'server',
   adapter: vercel(),
   // site: 'https://mp0549.github.io',
-  site: 'https://maananpurothi.vercel.app/',
+  site: 'https://www.maananpurothi.com/',
 
   vite: {
     server: {

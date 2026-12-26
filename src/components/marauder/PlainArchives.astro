@@ -502,6 +502,9 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   .plain {
     --rose-size: 10rem;
     --sheet-pad: 3.25rem;
+    /* the folio widens when there's room; the text column widens with it */
+    --sheet: clamp(46rem, 100vw - 5rem, 51rem);
+    --measure: calc(var(--sheet) - 12rem);
     overflow-x: clip; /* rhumb SVG + illustrations may poke past the edges */
     /* padding (not the folio's margin) so the gap can't collapse out of
        .plain and show the body colour above/below the page */
@@ -510,8 +513,8 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 
   .plain-rhumbs {
     position: absolute;
-    /* the compass rose's centre: right end of the 34rem masthead */
-    left: calc(50% + min(17rem, 50% - var(--sheet-pad)) - var(--rose-size) / 2);
+    /* the compass rose's centre: right end of the masthead */
+    left: calc(50% + min(var(--measure) / 2, 50% - var(--sheet-pad)) - var(--rose-size) / 2);
     top: calc(7.5rem + var(--rose-size) / 2);
     width: 2400px;
     height: 2400px;
@@ -553,6 +556,11 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   }
 
   @media (min-width: 82rem) {
+    .plain {
+      /* leave room for the two notes pinned in the margins */
+      --sheet: clamp(46rem, 100vw - 35rem, 51rem);
+    }
+
     .plain-illo {
       display: block;
       animation: illo-in 1.4s var(--ease-entrance) 0.9s both;
@@ -586,7 +594,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   .plain-inner {
     position: relative; /* sit above the texture pseudo */
     z-index: 1;
-    max-width: 46rem;
+    max-width: var(--sheet);
     margin: 0 auto;
     padding: 4rem 3.25rem 3.5rem;
     background:
@@ -600,7 +608,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
       inset 0 0 60px rgba(139, 105, 20, 0.07);
     /* opacity-only entrance: a transform here would establish a containing
        block for the ≥1280px fixed .map-invite descendant and pin it to this
-       40rem column instead of the viewport. The header carries the fade-up. */
+       column instead of the viewport. The header carries the fade-up. */
     animation: plain-fade 0.5s ease both;
   }
 
@@ -744,7 +752,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
-    max-width: 34rem; /* same measure as the bio, so the left edges line up */
+    max-width: var(--measure); /* same as the bio, so the left edges line up */
     margin: 0 auto;
   }
 
@@ -776,7 +784,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     font-size: 1.15rem;
     line-height: 1.65;
     color: var(--color-ink, #1c1208);
-    max-width: 34rem;
+    max-width: var(--measure);
     margin: 1.4rem auto 0;
     text-wrap: pretty;
   }
@@ -1399,7 +1407,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
      brings in a manicule (☞) and an ink underline drawn by hand. */
   .toc-title {
     /* starts on the bio's left edge; .toc-row's labels do too when there's room */
-    margin: 0 0 0.9rem max(0px, (100% - 34rem) / 2);
+    margin: 0 0 0.9rem max(0px, (100% - var(--measure)) / 2);
     font-family: 'Cinzel Decorative', serif;
     font-weight: 400;
     font-size: 1.5rem;

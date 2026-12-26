@@ -19,7 +19,7 @@ summary: |
 
 <!-- The full dispatch goes here — plain markdown, write as much as you like.
      Until there's something below this line, the dispatch page shows its
-     "not written yet" placeholder. -->i
+     "not written yet" placeholder. -->
 
 **The Shining**- Love horror, enjoying it so far, not doing a great job getting through it. 
 

@@ -8,18 +8,12 @@
   padding: clamp(2.5rem, 5vw, 4rem) 1.5rem 5rem;
 }
 
-.codex-intro {
-  max-width: 46ch;
-  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.4rem);
-  line-height: 1.5;
-}
-
 /* ── Folder tabs ─────────────────────────────────────────────────────────── */
 
 .folder-tabs {
   display: flex;
   gap: 0.25rem;
-  margin: 2.25rem 0 2rem;
+  margin: 0 0 2rem;
   overflow-x: auto;
   scrollbar-width: none;
   box-shadow: inset 0 -1px 0 var(--color-gold-pale);

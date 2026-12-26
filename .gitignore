@@ -98,4 +98,7 @@ Thumbs.db
 # Content-collection build cache (regenerated on every dev/build)
 .astro/collections/
 
+# Upstream webring repo, cloned locally only to draft the member entry / PR
+/webring/
+
 .env*

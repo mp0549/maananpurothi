@@ -6,7 +6,7 @@ tags: [Cooking]
 excerpt: >-
   The things I actually cook, written down properly for once.
 summary: |
-  Coming soon. Love trying out new things thoguh
+  Coming soon. Love trying out new things though
 ---
 
 <!-- The full dispatch goes here — plain markdown, write as much as you like.

@@ -1,63 +1,287 @@
 ---
 /**
- * Footer.astro — minimal footer for interior pages
- * Name + tagline + icon links only.
+ * Footer.astro — the back cover, for interior pages.
+ * Same leather and tooled gold line as InteriorNav, so the parchment sits
+ * between two covers: name, a stamped compass rose, contact links, and a
+ * ribbon bookmark that goes back to the top on longer pages.
  */
 const links = [
-  { href: 'https://github.com/mp0549',     label: 'GitHub',   external: true  },
-  { href: 'https://linkedin.com/in/maananpurothi', label: 'LinkedIn', external: true  },
-  { href: 'mailto:contactmaanan@gmail.com',              label: 'Email',    external: false },
-  { href: '/resume.pdf',                         label: 'Résumé',   external: true  },
-  // { href: 'https://mp0549.github.io/my-portfolio', label: 'Portfolio', external: true },
+  { href: 'https://github.com/mp0549', label: 'GitHub', external: true },
+  { href: 'https://linkedin.com/in/maananpurothi', label: 'LinkedIn', external: true },
+  { href: 'mailto:contactmaanan@gmail.com', label: 'Email', external: false },
+  // Put this back once public/resume.pdf exists (it's a 404 until then).
+  // { href: '/resume.pdf', label: 'Résumé', external: true },
 ];
+
+/* Compass rose: each point is a kite cut down the middle, one half filled. */
+const at = (deg: number, r: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+};
+const point = (deg: number, length: number, waist: number, spread: number) => ({
+  lit: `M0 0L${at(deg - spread, waist)}L${at(deg, length)}Z`,
+  dark: `M0 0L${at(deg + spread, waist)}L${at(deg, length)}Z`,
+});
+const points = [
+  ...[45, 135, 225, 315].map((d) => point(d, 33, 11, 28)),
+  ...[0, 90, 180, 270].map((d) => point(d, 47, 11, 45)),
+];
+const ticks = Array.from({ length: 32 }, (_, i) => i * 11.25)
+  .map((d) => `M${at(d, 36.5)}L${at(d, 39)}`)
+  .join('');
 ---
 
-<footer class="relative overflow-hidden border-t border-gold-pale/40 bg-parchment-aged/60">
+<footer class="back-cover">
+  <a class="ribbon" href="#top" aria-label="Back to top" hidden>
+    <span aria-hidden="true">↑</span>
+  </a>
 
-  <!-- Subtle texture -->
-  <div
-    class="absolute inset-0 opacity-20 mix-blend-multiply pointer-events-none"
-    style="background-image: url('/textures/parchment_texture2-small.webp'); background-size: 400px 400px;"
-    aria-hidden="true"
-  ></div>
-
-  <div class="relative z-10 max-w-wide mx-auto px-6 md:px-12 py-10 flex flex-col items-center gap-5 text-center">
-
-    <!-- Stamp accent -->
-    <img
-      src="/accents/postalstamps.avif"
-      alt=""
-      aria-hidden="true"
-      class="w-16 opacity-30 mix-blend-multiply"
-      style="filter: sepia(0.4);"
-      loading="lazy"
-    />
-
-    <!-- Name + tagline -->
-    <div>
-      <p class="font-display text-sm uppercase tracking-[0.2em] text-ink">
-        Maanan Purothi
-      </p>
-      <p class="font-body italic text-xs text-ink-muted mt-1">Mapping the intellectual frontier</p>
+  <div class="cover-inner">
+    <div class="cover-name">
+      <p class="name">Maanan Purothi</p>
+      <p class="imprint">&copy; {new Date().getFullYear()} The Archives</p>
     </div>
 
-    <!-- Links -->
-    <nav aria-label="Connect links" class="flex flex-wrap justify-center gap-6">
-      {links.map(({ href, label, external }) => (
-        <a
-          href={href}
-          class="nav-link text-xs"
-          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        >
-          {label}
-        </a>
+    <svg class="rose" viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle r="40.5" />
+      <circle r="35" />
+      <path d={ticks} />
+      {points.map(({ lit, dark }) => (
+        <>
+          <path class="rose-lit" d={lit} />
+          <path class="rose-dark" d={dark} />
+        </>
       ))}
-    </nav>
+    </svg>
 
-    <!-- Ornament + copyright -->
-    <span class="ornament text-sm" aria-hidden="true">⁕ &nbsp; ⁕ &nbsp; ⁕</span>
-    <p class="text-ink-muted text-xs tracking-wider font-display">
-      &copy; {new Date().getFullYear()} The Archives
-    </p>
+    <nav aria-label="Contact">
+      <ul class="cover-links">
+        {links.map(({ href, label, external }) => (
+          <li>
+            <a
+              class="cover-link"
+              href={href}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </footer>
+
+<style>
+  .back-cover {
+    --bar-gold: #e3c98c;
+    --bar-cream: #f3e6c8;
+    --edge: clamp(1rem, 3.2vw, 2.5rem); /* same side padding as the header */
+    position: relative;
+    padding: 2.5rem var(--edge) 2.25rem;
+    background: linear-gradient(to bottom, #2a1b0e, #3a2716);
+    border-top: 1px solid var(--color-gold);
+    box-shadow: 0 -4px 16px -4px rgba(28, 18, 8, 0.45);
+  }
+
+  /* the header's tooled line, mirrored */
+  .back-cover::before {
+    content: '';
+    position: absolute;
+    inset: 4px 0 auto;
+    height: 1px;
+    background: rgba(196, 169, 106, 0.38);
+    pointer-events: none;
+  }
+
+  .cover-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.35rem;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    color: var(--bar-cream);
+  }
+
+  .imprint {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #c9b183;
+  }
+
+  .rose {
+    width: 7.5rem;
+    height: 7.5rem;
+    fill: none;
+    stroke: var(--color-gold-pale);
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .rose-lit {
+    fill: var(--color-gold-pale);
+  }
+
+  .rose-dark {
+    fill: #2f1f11;
+  }
+
+  .cover-links {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    /* clear of the ribbon */
+    padding-right: 3.25rem;
+  }
+
+  /* no ribbon: line the last word up with the page edge, like the header */
+  .ribbon[hidden] ~ .cover-inner .cover-links {
+    padding-right: 0;
+    margin-right: -0.7rem;
+  }
+
+  .cover-link {
+    position: relative;
+    display: block;
+    padding: 0.65rem 0.7rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    color: var(--bar-gold);
+    transition: color 150ms var(--ease-hover);
+  }
+
+  .cover-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.7rem 0.35rem;
+    height: 2px;
+    background: var(--color-gold-pale);
+    transform: scaleX(0);
+    transition: transform 220ms var(--ease-hover);
+  }
+
+  .cover-link:active {
+    color: var(--bar-cream);
+  }
+
+  .cover-link:focus-visible,
+  .ribbon:focus-visible {
+    outline-color: var(--bar-gold);
+    outline-offset: 0;
+  }
+
+  /* ── Ribbon bookmark ── */
+  .ribbon {
+    position: absolute;
+    top: 0;
+    right: var(--edge);
+    width: 2.75rem;
+    height: 4.75rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: #f3dcc4;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .ribbon[hidden] {
+    display: none;
+  }
+
+  /* the cloth hangs a little short, and slides down on hover */
+  .ribbon::before {
+    content: '';
+    position: absolute;
+    inset: 0 0.4rem;
+    background: linear-gradient(to right, var(--color-wax-deep), #a32a26 45%, var(--color-wax-deep));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.7rem), 0 100%);
+    transform: translateY(-0.6rem);
+    transition: transform 220ms var(--ease-hover);
+  }
+
+  .ribbon span {
+    position: relative;
+    transform: translateY(-0.6rem);
+    transition: transform 220ms var(--ease-hover);
+  }
+
+  .ribbon:active::before,
+  .ribbon:active span {
+    transform: translateY(-0.25rem);
+    transition-duration: 100ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cover-link:hover {
+      color: var(--bar-cream);
+    }
+
+    .cover-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .ribbon:hover {
+      color: #fff3e0;
+    }
+
+    .ribbon:hover:not(:active)::before,
+    .ribbon:hover:not(:active) span {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 55rem) {
+    .cover-inner {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 1.1rem;
+      text-align: center;
+    }
+
+    .rose {
+      order: -1;
+      width: 6rem;
+      height: 6rem;
+    }
+
+    .cover-links,
+    .ribbon[hidden] ~ .cover-inner .cover-links {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 clamp(0rem, 3vw - 0.6rem, 0.5rem);
+      padding-right: 0;
+      margin-right: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-link,
+    .cover-link::after,
+    .ribbon::before,
+    .ribbon span {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // The ribbon only earns its place when there's a real way back up.
+  const ribbon = document.querySelector<HTMLElement>('.ribbon');
+  if (ribbon) {
+    const update = () => {
+      ribbon.hidden = document.documentElement.scrollHeight < window.innerHeight * 1.75;
+    };
+    new ResizeObserver(update).observe(document.body);
+    window.addEventListener('resize', update);
+  }
+</script>

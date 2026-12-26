@@ -8,7 +8,15 @@ import Layout from '@/layouts/Layout.astro';
 import ProseText from '@/components/ProseText.astro';
 import nowData from '@/data/now.json';
 
-const { lastUpdated, intro, sections, reading } = nowData;
+interface Item {
+  title: string;
+  text: string;
+  /** Optional "I've since started on this" note, revealed from the title. */
+  update?: string;
+}
+const { lastUpdated, intro, reading } = nowData;
+/** `updated` is an optional small note under a section's heading. */
+const sections: { heading: string; updated?: string; items: Item[] }[] = nowData.sections;
 ---
 
 <Layout
@@ -31,11 +39,21 @@ const { lastUpdated, intro, sections, reading } = nowData;
     <!-- Sections -->
     {sections.map((section) => (
       <section class="scroll-reveal">
-        <h2 class="section-label text-xs mb-5">{section.heading}</h2>
+        <h2 class:list={['section-label text-xs', section.updated ? 'mb-1' : 'mb-5']}>{section.heading}</h2>
+        {section.updated && <p class="now-updated">{section.updated}</p>}
         <ul class="now-list">
           {section.items.map((item) => (
             <li>
-              <span class="now-item-title">{item.title}.</span>{" "}
+              {item.update ? (
+                <span class="now-update">
+                  <button type="button" class="now-item-title now-update-btn" aria-expanded="false">
+                    {item.title}<span class="now-update-mark" aria-hidden="true">✦</span>
+                  </button>
+                  <span class="now-update-note"><ProseText text={item.update} /></span>
+                </span>
+              ) : (
+                <span class="now-item-title"><ProseText text={item.title} />.</span>
+              )}{" "}
               <ProseText text={item.text} />
             </li>
           ))}
@@ -90,9 +108,134 @@ const { lastUpdated, intro, sections, reading } = nowData;
     color: #1C1208;
   }
 
+  /* Title with an update: hover, focus or tap reveals a pinned note. The note
+     is positioned against the <li>, so it can never run off the page. */
+  .now-update-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline dotted #8B6914;
+    text-underline-offset: 4px;
+    cursor: help;
+  }
+
+  .now-update-btn:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .now-update-mark {
+    display: inline-block;
+    margin-left: 0.3rem;
+    font-size: 0.8em;
+    color: var(--color-wax);
+  }
+
+  .now-update-note {
+    position: absolute;
+    left: 1.4rem;
+    bottom: calc(100% - 0.1rem);
+    z-index: 10;
+    width: max-content;
+    max-width: min(26rem, calc(100% - 1.4rem));
+    padding: 0.7rem 1rem;
+    background: var(--color-parchment-light);
+    border: 1px solid var(--color-gold-pale);
+    border-left: 3px solid var(--color-wax);
+    box-shadow: 0 8px 22px rgba(28, 18, 8, 0.24);
+    font-size: 1rem;
+    line-height: 1.5;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity 160ms var(--ease-hover), transform 160ms var(--ease-hover),
+      visibility 160ms;
+  }
+
+  /* invisible bridge, so the pointer can travel from title to note */
+  .now-update-note::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 -0.8rem;
+  }
+
+  .now-update:focus-within .now-update-note,
+  .now-update.open .now-update-note {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .now-update:hover .now-update-note {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+  }
+
+  .now-update.closed .now-update-note {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .now-update-note {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .now-updated {
+    margin: 0 0 1.25rem;
+    font-family: "Crimson Text", serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #7C6A4E;
+  }
+
   .now-reading {
     font-family: "Crimson Text", serif;
     font-style: italic;
     color: #7C6A4E;
   }
 </style>
+
+<script>
+  // Update notes: CSS handles hover/focus. This adds tap-to-toggle, and lets
+  // Escape or an outside tap dismiss an open note.
+  const updates = [...document.querySelectorAll<HTMLElement>('.now-update')];
+  const set = (el: HTMLElement, open: boolean) => {
+    el.classList.toggle('open', open);
+    el.classList.toggle('closed', !open);
+    el.querySelector('button')?.setAttribute('aria-expanded', String(open));
+  };
+  updates.forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => set(el, !el.classList.contains('open')));
+    // forget a dismissal once the pointer or focus leaves, so hover works again
+    el.addEventListener('mouseleave', () => el.classList.remove('closed'));
+    el.addEventListener('focusout', (e) => {
+      if (!(e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) {
+        set(el, false);
+        el.classList.remove('closed');
+      }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    updates.forEach((el) => {
+      if (el.classList.contains('open') && !(e.target instanceof Node && el.contains(e.target))) {
+        set(el, false);
+        el.classList.remove('closed');
+      }
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    // only the note on show, so the others still open on the next hover
+    updates.filter((el) => el.matches(':hover, :focus-within, .open')).forEach((el) => set(el, false));
+  });
+</script>

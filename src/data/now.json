@@ -6,33 +6,49 @@
       "heading": "Working on",
       "items": [
         {
+          "title": "California AI safety advocacy",
+          "text": "I'm doing [advocacy work](https://aisafetyvolunteers.org) in California to help pass [AB 1](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280AB1) and [SB 27](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280SB27)."
+        },
+        {
+          "title": "Talent Commons",
+          "text": "I'm improving [Talent Commons](https://talentcommons.org) for [Kairos](https://kairos-project.org/)."
+        },
+        {
+          "title": "BanRSI",
+          "text": "I'm improving the messaging on [BanRSI](https://banrsi.ai) for [Nightingale](https://nightingaleai.org/)."
+        },
+        {
           "title": "SaferAI",
           "text": "I'm a contract research engineer, building on their Inspect eval suite and leading the build-out of their CI/CD pipelines from scratch. I also sit in on strategy."
         },
         {
-          "title": "WAISI",
+          "title": "[WAISI](https://waisi.org)",
           "text": "As tech lead I run our technical programs: the intro tech fellowship and Scholars. I'm facilitating cohorts in both, helping rewrite the intro curriculum (session materials included), and overseeing six technical projects. Two of those I mentor directly: a replication of \"Evaluating Low-Probability No-CoT Actions in Models\" and a research engineering project."
         },
         {
-          "title": "GDG",
-          "text": "I run the Madison chapter with a team of ten, and I've been steering it toward career exploration and advising. I'm also planning the next [CheeseHacks](https://cheesehacks.org/2027/)."
+          "title": "[GDG](https://gdg.community.dev/gdg-on-campus-university-of-wisconsin-madison-madison-united-states/)",
+          "text": "I run the Madison chapter with a team of ten, and I've been steering it toward career exploration and advising. I'm also organizing the next [CheeseHacks](https://cheesehacks.org/2027/)."
         }
       ]
     },
     {
       "heading": "Thinking about",
+      "updated": "Last updated November 2026",
       "items": [
         {
           "title": "Where I'm actually useful",
-          "text": "Engineering is my comparative advantage, but I'm not sure it's where I'd have the most impact. Right now I'm looking at governance work in California, which I think is probably super high-impact and tractable at the moment, and trying to figure out exactly where I'd be most useful there. Longer term, I want the autonomy to decide what's most impactful and go work on it."
+          "text": "Engineering is my comparative advantage, but I'm not sure it's where I'd have the most impact. Right now I'm looking at governance work in California, which I think is probably super high-impact and tractable at the moment, and trying to figure out exactly where I'd be most useful there. Longer term, I want the autonomy to decide what's most impactful and go work on it.",
+          "update": "After speaking to many people and studying how to get into this in a useful way, I'm now spending at least the month of December and January doing [advocacy work](https://aisafetyvolunteers.org) in California to help pass [AB 1](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280AB1) and [SB 27](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280SB27)."
         },
         {
           "title": "Technical work worth doing",
-          "text": "If I stay on the engineering side, which problems is my background actually suited for?"
+          "text": "If I stay on the engineering side, which problems is my background actually suited for?",
+          "update": "I've found some. I'm working on [Talent Commons](https://talentcommons.org) and on advocacy and messaging sites like [BanRSI](https://banrsi.ai), where my engineering goes toward something actually useful."
         },
         {
           "title": "Career pipelines in AI safety",
-          "text": "They're confusing, especially for people just starting out. I spend a lot of time advising newer WAISI members on this, and I'd like to work on it."
+          "text": "They're confusing, especially for people just starting out. I spend a lot of time advising newer WAISI members on this, and I'd like to work on it.",
+          "update": "To contribute to this problem, I reached out to [Kairos](https://kairos-project.org/) to work on [Talent Commons](https://talentcommons.org), which is a platform that helps people get discovered by orgs for roles and programs in AI Safety."
         },
         {
           "title": "The gap between policy and the labs",

@@ -59,7 +59,7 @@ const rhumbs = Array.from({ length: 32 }, (_, i) => i * 11.25);
 /* ── Destination cards ──────────────────────────────────────────────
    Display order for the hero (map.json order is left alone for the map).
    The first id gets the handwritten "start here" note. Unknown ids append. */
-const ORDER = ['about', 'codex', 'portfolio', 'now', 'garden', 'lab', 'owlery'];
+const ORDER = ['about', 'now', 'codex', 'portfolio', 'garden', 'lab', 'owlery'];
 const cards = [
   ...ORDER.map((id) => destinations.find((d) => d.id === id)).filter(Boolean),
   ...destinations.filter((d) => !ORDER.includes(d.id)),
@@ -139,6 +139,9 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
         <span class="plain-eyebrow-flourish" aria-hidden="true"></span>
       </p>
       <h1 class="plain-name">{hero.name}</h1>
+      <!-- Spelled out on purpose ([at]/[dot]); a span so .plain-bio:nth-of-type
+           delays don't shift. -->
+      <span class="plain-email">{hero.email}</span>
       <span class="plain-rule" aria-hidden="true"></span>
       <p class="plain-roles">{hero.roles}</p>
       {bioParagraphs.map((parts) => (
@@ -155,18 +158,12 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
                   class={part.def ? 'hero-link hero-term' : 'hero-link'}
                   href={part.href}
                   {...(part.external ? { target: '_blank', rel: 'noopener' } : {})}
-                >
-                  {part.text}
-                  {tip}
-                </a>
+                >{part.text}{tip}</a>
               );
             }
             // Tooltip-only term
             return (
-              <span class="hero-term" tabindex="0">
-                {part.text}
-                {tip}
-              </span>
+              <span class="hero-term" tabindex="0">{part.text}{tip}</span>
             );
           })}
         </p>
@@ -417,17 +414,44 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     margin: 0 auto;
     padding: 4rem 3.25rem 3.5rem;
     background:
-      radial-gradient(120% 80% at 50% 0%, rgba(255, 252, 244, 0.9), rgba(250, 244, 230, 0.82) 70%),
+      radial-gradient(120% 80% at 50% 0%, rgba(253, 247, 232, 0.9), rgba(247, 237, 214, 0.85) 70%),
       var(--color-parchment-light, #faf4e6);
-    border: 1px solid rgba(139, 105, 20, 0.28);
+    border: 1px solid rgba(139, 105, 20, 0.38);
     box-shadow:
       0 1px 2px rgba(28, 18, 8, 0.06),
       0 24px 60px -28px rgba(28, 18, 8, 0.38),
-      inset 0 0 60px rgba(139, 105, 20, 0.07);
+      inset 0 0 14px rgba(110, 74, 20, 0.16),
+      inset 0 0 90px rgba(139, 98, 30, 0.2);
     /* opacity-only entrance: a transform here would establish a containing
        block for the ≥1280px fixed .map-invite descendant and pin it to this
        40rem column instead of the viewport. The header carries the fade-up. */
     animation: plain-fade 0.5s ease both;
+  }
+
+  /* Age on the sheet itself: paper grain, toned corners, a few faint foxing
+     spots and water stains. z-index -1 keeps it above the folio background but
+     beneath the text (.plain-inner is its own stacking context). */
+  .plain-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(26rem 20rem at 0% 0%, rgba(139, 94, 30, 0.38), transparent 70%),
+      radial-gradient(22rem 26rem at 100% 100%, rgba(139, 94, 30, 0.42), transparent 70%),
+      radial-gradient(16rem 14rem at 100% 0%, rgba(139, 94, 30, 0.24), transparent 70%),
+      radial-gradient(18rem 14rem at 0% 100%, rgba(139, 94, 30, 0.26), transparent 70%),
+      radial-gradient(7rem 6.5rem at 91% 31%, transparent 86%, rgba(122, 78, 22, 0.24) 95%, transparent 100%),
+      radial-gradient(5rem 5.5rem at 5% 67%, transparent 84%, rgba(122, 78, 22, 0.2) 94%, transparent 100%),
+      radial-gradient(5px 4px at 7% 22%, rgba(122, 78, 22, 0.45), transparent),
+      radial-gradient(8px 7px at 94% 58%, rgba(122, 78, 22, 0.35), transparent),
+      radial-gradient(4px 4px at 89% 12%, rgba(122, 78, 22, 0.45), transparent),
+      radial-gradient(7px 6px at 12% 88%, rgba(122, 78, 22, 0.38), transparent),
+      radial-gradient(4px 5px at 80% 93%, rgba(122, 78, 22, 0.42), transparent),
+      url('/textures/parchment_texture2.jpg') 50% 0 / 100% auto;
+    mix-blend-mode: multiply;
+    opacity: 0.24;
   }
 
   /* inner hairline frame, like a ruled map border */
@@ -587,6 +611,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     .plain-header,
     .plain-eyebrow,
     .plain-name,
+    .plain-email,
     .plain-rule,
     .plain-roles,
     .plain-bio,
@@ -647,6 +672,17 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
   .plain-name::after {
     content: '.';
     color: var(--color-wax);
+  }
+
+  .plain-email {
+    display: block;
+    margin-top: 0.6rem;
+    font-family: 'Crimson Text', serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-ink-muted, #7c6a4e);
+    color: color-mix(in srgb, var(--color-ink-muted) 75%, var(--color-ink));
+    animation: plain-fade-up 0.6s var(--ease-entrance) 0.28s both;
   }
 
   .plain-rule {

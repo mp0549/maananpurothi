@@ -169,11 +169,14 @@ const isMap = variant === 'map';
       var fetched = {};
       function prefetch(e) {
         var link = e.target instanceof Element && e.target.closest('a[href^="/"]');
-        if (!link || link.target === '_blank' || link.pathname === location.pathname || fetched[link.href]) return;
-        fetched[link.href] = true;
+        if (!link || link.getAttribute('target') === '_blank') return;
+        // read the attribute: on the map's SVG links, .href is an object
+        var url = new URL(link.getAttribute('href'), location.href);
+        if (url.pathname === location.pathname || fetched[url.href]) return;
+        fetched[url.href] = true;
         var hint = document.createElement('link');
         hint.rel = 'prefetch';
-        hint.href = link.href;
+        hint.href = url.href;
         document.head.appendChild(hint);
       }
       document.addEventListener('pointerover', prefetch, { passive: true });
@@ -203,7 +206,7 @@ const isMap = variant === 'map';
         var href = link.getAttribute('href');
         if (!href) return;
         if (/^(#|https?:|\/\/|mailto:|tel:)/.test(href)) return;
-        if (link.target === '_blank') return;
+        if (link.getAttribute('target') === '_blank') return;
         // opt-out: let the ceremony be the transition into /map
         if (link.hasAttribute('data-noink')) return;
 

@@ -1,183 +1,286 @@
 ---
 /**
- * map.astro — the interactive Marauder's Map, now its OWN route (/map).
+ * map.astro — the hand-drawn map (/map). The drawing code and its notes live in
+ * src/map-lab (see the README there).
  *
- * Split out of index.astro (2026-07-30). The hero/simple landing lives at `/`;
- * its "I solemnly swear" CTA links here. The ceremony (parchment-unfold intro)
- * plays ONLY when arrived-at with `?ceremony=1` and motion is allowed — a
- * pre-paint script picks the initial state so the undrawn map never flashes:
+ *   /map?ceremony=1  → the sealed packet unfolds and the map draws itself
+ *   /map             → the finished map, straight away
+ *   (reduced motion, or animations off) → always the finished map
  *
- *   /map?ceremony=1  → start 'simple' (blank), run MapCeremony, then reveal map
- *   /map             → start 'map', show the drawn map immediately
- *   (reduced motion) → always the instant path, ceremony skipped
- *
- * "Mischief Managed." and the map's own "THE ARCHIVES" title both navigate
- * home to `/`. State is still carried on <html data-archives-state> because
- * MapCeremony/MarauderMap key their draw-on classes off it.
+ * "Mischief Managed." and the map's title both go home to `/`.
  */
 import Layout from '@/layouts/Layout.astro';
-import MapCeremony from '@/components/marauder/MapCeremony.astro';
-import MarauderMap from '@/components/marauder/MarauderMap.astro';
 import CursorFootprints from '@/components/marauder/CursorFootprints.astro';
+import Unfold from '@/map-lab/Unfold.astro';
+import '@/map-lab/sheet.css';
+import { marks } from '@/map-lab/grounds';
+import { landmarks } from '@/map-lab/landmarks';
+import { places, walkers, warp, VIEW } from '@/map-lab/places';
+
+/** Greedy wrap for the handwritten notes. */
+const wrap = (text: string, max: number) =>
+  text.split(' ').reduce<string[]>((lines, word) => {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && `${last} ${word}`.length <= max) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
+
+/** A name scroll, cut to fit its name. Each hangs a little differently. */
+const signs = places.map((place, i) => {
+  const [x, y] = warp([place.at[0], place.at[1] + (place.id === 'portfolio' ? 48 : 30 * Math.min(1, (place.scale ?? 1) + 0.05))]);
+  const w = place.name.length * 5.6 + 20;
+  const k = 1 + ((place.scale ?? 1) - 1) * 0.6; // signs follow the drawing, more gently
+  const bend = [7, -6, 5, -7, 6, -5, 7, -4, 4][i % 9];
+  const tilt = [-1.5, 1, -0.6, 0.8, 1.6, -1, 2, -1.4, 0.6][i % 9];
+  const h = 13;
+  const note = place.desc ? wrap(place.desc, 30) : [];
+  // Notes hang below the scroll, or beside it when the sheet runs out.
+  const beside = y + 54 + note.length * 19 > VIEW.h - 14;
+  return {
+    ...place,
+    x, y, w, k, tilt,
+    body: `M${-w} ${-h}Q0 ${-h - bend} ${w} ${-h}Q${w - 3} 0 ${w - 1} ${h}Q0 ${h - bend} ${-w + 1} ${h}Q${-w + 3} 0 ${-w} ${-h}Z`,
+    tails: `M${-w + 1} ${-h + 6}L${-w - 17} ${-h + 10}L${-w - 9} ${h - 4}L${-w - 18} ${h + 7}L${-w + 9} ${h + 3 - bend * 0.1}M${w - 1} ${-h + 6}L${w + 17} ${-h + 10}L${w + 9} ${h - 4}L${w + 18} ${h + 7}L${w - 9} ${h + 3 - bend * 0.1}`,
+    line: `M${-w} 6Q0 ${6 - bend} ${w} 6`,
+    note,
+    noteAt: beside ? [x + (x < VIEW.w / 2 ? 1 : -1) * (w * k + 145), y - 60] : [x, y + 38 * k],
+  };
+});
 ---
 
-<!-- Pre-paint: choose the initial state before first render so the undrawn map
-     is never visible. Ceremony path starts 'simple' (blank) so MapCeremony can
-     fade its dark cover in and flip to 'intro' itself, exactly as before. -->
-<script is:inline>
-  (function () {
-    var params = new URLSearchParams(window.location.search);
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var doCeremony = params.get('ceremony') === '1' && !reduce;
-    document.documentElement.setAttribute(
-      'data-archives-state',
-      doCeremony ? 'simple' : 'map'
-    );
-    document.documentElement.dataset.mapCeremony = doCeremony ? '1' : '0';
-  })();
-</script>
+<Layout title="The Archives — The Map" description="An interactive map of The Archives" variant="map">
+  <Unfold />
+  <CursorFootprints />
+  <div class="sheet" tabindex="-1">
+    <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="group" aria-label="A hand-drawn map of The Archives">
+      <defs>
+        <linearGradient id="map-x"><stop offset="0" stop-color="#000" /><stop offset=".035" stop-color="#fff" /><stop offset=".965" stop-color="#fff" /><stop offset="1" stop-color="#000" /></linearGradient>
+        <mask id="map-edge"><rect width={VIEW.w} height={VIEW.h} fill="url(#map-x)" /></mask>
+      </defs>
 
-<Layout
-  title="The Archives — The Map"
-  description="An interactive map of The Archives"
-  variant="map"
->
-  <MapCeremony />
+      <g mask="url(#map-edge)" aria-hidden="true">
+        <g class="ground" transform="scale(.1)">{marks.map((m) => <path class={m.kind === 'paper' ? 'paper' : m.tone} d={m.d} />)}</g>
+      </g>
+      <g id="map-prints" aria-hidden="true"></g>
 
-  <div id="view-map">
-    <MarauderMap />
-    <button
-      id="map-close-ribbon"
-      class="mischief-ribbon"
-      type="button"
-      aria-label="Mischief managed — return to the landing page"
-    >
-      Mischief Managed.
-    </button>
+      <a href="/" class="title" data-home aria-label="The Archives: back to the home page">
+        <path class="tail" d="M604 62L566 72L584 90L562 112L628 104M996 62L1034 72L1016 90L1038 112L972 104" />
+        <path class="paper" d="M598 44Q800 22 1002 44Q994 74 1000 102Q800 80 600 102Q606 74 598 44Z" />
+        <path class="edge" d="M598 44Q800 22 1002 44Q994 74 1000 102Q800 80 600 102Q606 74 598 44Z" />
+        <path class="edge thin" d="M605 50Q800 29 995 50M606 95Q800 74 994 95" />
+        <path id="map-title" d="M598 85Q800 63 1002 85" fill="none" />
+        <text class="big"><textPath href="#map-title" startOffset="50%" text-anchor="middle">THE ARCHIVES</textPath></text>
+      </a>
+
+      {signs.map((s) => (
+        <a
+          class="place"
+          data-scale={s.scale ?? 1}
+          href={s.href}
+          target={s.external ? '_blank' : undefined}
+          rel={s.external ? 'noopener' : undefined}
+          aria-label={[s.name, s.label].filter(Boolean).join(': ') + (s.external ? ' (opens in a new tab)' : '')}
+        >
+          <rect x={s.at[0] - s.size[0]} y={s.at[1] - s.size[1]} width={s.size[0] * 2} height={s.size[1] + 50} fill="transparent" />
+          <g class:list={["art", (s.scale ?? 1) < 1 && "quiet"]} transform="scale(.1)">
+            {landmarks[s.id].map((m) => <path class={m.kind === 'paper' ? 'paper' : m.tone} d={m.d} />)}
+          </g>
+          <g class="sign" transform={`translate(${s.x} ${s.y}) rotate(${s.tilt}) scale(${s.k})`}>
+            <path class="tail" d={s.tails} />
+            <path class="paper" d={s.body} />
+            <path class="edge" d={s.body} />
+            <path id={`map-sign-${s.id}`} d={s.line} fill="none" />
+            <text class="name"><textPath href={`#map-sign-${s.id}`} startOffset="50%" text-anchor="middle">{s.name}</textPath></text>
+            {s.label && !s.name.includes(s.label) && <text class="label" y="31" text-anchor="middle">{s.label}</text>}
+          </g>
+        </a>
+      ))}
+
+      <!-- Notes sit above every drawing, shown by the script for the active place. -->
+      {signs.map((s) => s.note.length > 0 && (
+        <g class="note" data-note={s.id} transform={`translate(${s.noteAt.join(' ')}) rotate(${-s.tilt})`} aria-hidden="true">
+          <rect x="-118" y="0" width="236" height={s.note.length * 19 + 16} />
+          <text text-anchor="middle">{s.note.map((l, i) => <tspan x="0" y={22 + i * 19}>{l}</tspan>)}</text>
+        </g>
+      ))}
+
+      <g id="map-walkers" aria-hidden="true">
+        {walkers.map((k) => (
+          <g data-gait={k.gait} data-start={k.start}>
+            <path class="route" d={k.d} />
+            {k.name && (
+              <g class="tag">
+                <path d={`M${-k.name.length * 3.6 - 9} -9Q0 -12 ${k.name.length * 3.6 + 9} -9L${k.name.length * 3.6 + 5} 0L${k.name.length * 3.6 + 10} 8Q0 6 ${-k.name.length * 3.6 - 9} 9L${-k.name.length * 3.6 - 5} 0Z`} />
+                <text y="4" text-anchor="middle">{k.name}</text>
+              </g>
+            )}
+          </g>
+        ))}
+      </g>
+    </svg>
+    <div class="grain map-grain" aria-hidden="true"></div>
   </div>
 
-  <CursorFootprints />
+  <a href="/" class="mischief" data-home>Mischief Managed.</a>
 </Layout>
 
 <style>
-  /* #view-map is hidden while the state is 'simple' (the brief blank moment
-     before the ceremony flips to 'intro'); shown for 'intro' and 'map'. The
-     :global() wrap is required — see the Astro state-selector scoping trap. */
-  #view-map {
-    display: none;
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
+  .sheet { position: relative; width: 100%; height: 100dvh; overflow: auto hidden; background: #f1e4c6; outline: none; }
+  svg { display: block; width: 100%; height: 100%; }
+  /* Narrow screens: full height, swipe sideways. Opens on the west side,
+     where three destinations are in view. */
+  @media (max-aspect-ratio: 6/5) {
+    svg { width: auto; height: 100%; aspect-ratio: 1.6; max-width: none; }
   }
+  .grain { position: fixed; inset: 0; pointer-events: none; }
 
-  :global(html[data-archives-state='map']) #view-map,
-  :global(html[data-archives-state='intro']) #view-map {
-    display: block;
-  }
+  .dark { fill: #2a1809; opacity: 0.94; }
+  .mid { fill: #2a1809; opacity: 0.68; }
+  .faint { fill: #2a1809; opacity: 0.42; }
+  .paper { fill: #f1e4c6; }
+  .quiet .dark { opacity: 0.74; }
+  /* The eye goes to the destinations: they get brighter paper and full ink,
+     everything between them is drawn in a thinner wash. */
+  .ground, :global(.ink-ground) { opacity: 0.6; }
+  .art .paper, .sign .paper { fill: #fff9e8; }
+  .quiet .paper { fill: #f8eed3; }
 
-  /* ── "Mischief Managed." ribbon — bottom-center, map state only ─── */
-  :global(html:not([data-archives-state='map']) .mischief-ribbon) {
-    display: none;
-  }
+  .edge { fill: none; stroke: #2a1809; stroke-width: 1.5; stroke-linejoin: round; }
+  .edge.thin { stroke-width: 0.7; opacity: 0.6; }
+  .tail { fill: #e2cfa4; stroke: #2a1809; stroke-width: 1.2; stroke-linejoin: round; }
+  .name { font: 19px 'IM Fell English', serif; letter-spacing: 0.6px; fill: #2a1809; }
+  .label { font: italic 14px 'IM Fell English', serif; fill: #3a2410; paint-order: stroke; stroke: #f1e4c6; stroke-width: 5px; stroke-linejoin: round; }
+  .big { font: 700 36px 'Cinzel Decorative', serif; letter-spacing: 3px; font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'dlig' 0, 'calt' 0; fill: #2a1809; }
 
-  .mischief-ribbon {
-    position: fixed;
-    left: 50%;
-    bottom: 1.5rem;
-    transform: translateX(-50%);
-    z-index: 50;
-    background: var(--color-parchment-light, #faf4e6);
-    border: 1.5px solid var(--color-gold, #8b6914);
-    color: var(--color-ink, #1c1208);
-    font-family: 'Cinzel', serif;
-    font-variant-caps: small-caps;
-    font-size: 0.84rem;
-    letter-spacing: 0.16em;
-    padding: 0.62rem 2.2rem;
-    cursor: pointer;
-    opacity: 0.96;
-    box-shadow: 0 3px 14px rgba(28, 18, 8, 0.3);
-    transition: opacity 200ms ease, transform 200ms ease, box-shadow 200ms ease;
-    clip-path: polygon(0% 0%, 6% 50%, 0% 100%, 100% 100%, 94% 50%, 100% 0%);
-  }
+  a { outline: none; }
+  a .edge, a text, .art path { transition: stroke 160ms ease, fill 160ms ease; }
+  a:is(:hover, :focus-visible) .edge { stroke: var(--color-wax); }
+  a:is(:hover, :focus-visible) :is(.name, .big) { fill: var(--color-wax); }
+  a:is(:hover, :focus-visible) .art :is(.dark, .mid, .faint) { fill: #5c1a10; }
+  /* Once, after the unfold: each name blushes in turn. */
+  a.hint .edge { stroke: var(--color-wax); transition-duration: 380ms; }
+  a.hint .name { fill: var(--color-wax); transition-duration: 380ms; }
+  a:focus-visible .edge { stroke-width: 3; }
 
-  .mischief-ribbon:hover,
-  .mischief-ribbon:focus-visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(-2px);
-    box-shadow: 0 6px 18px rgba(28, 18, 8, 0.34);
+  .note { opacity: 0; transition: opacity 160ms ease; pointer-events: none; }
+  .note.on { opacity: 1; }
+  .note rect { fill: #f7edd4; stroke: #2a1809; stroke-width: 0.8; }
+  .note text { font: 17px var(--font-hand); fill: var(--color-wax); }
+
+  /* While it draws itself (map-lab/ink-in.ts) canvases stand in for the art. */
+  :global(.inking :is(.ground, .art)) { visibility: hidden; }
+  :global(.inking :is(.sign, .title)) { opacity: 0; }
+  :global(.inking :is(.sign, .title).shown) { opacity: 1; transition: opacity 420ms ease; }
+  :global(:is(.ink-ground, .ink-art)) { position: absolute; left: 0; top: 0; pointer-events: none; }
+  :global(.ink-ground) { mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent); }
+  :global(html.unfolding :is(#map-prints, #map-walkers)) { opacity: 0; }
+  #map-prints, #map-walkers { transition: opacity 900ms ease; }
+
+  /* A slip of paper in the corner: the bottom centre belongs to Email. */
+  .mischief {
+    position: fixed; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 20;
+    padding: 10px 16px; background: #f7edd4; color: #2a1809; border: 1.5px solid #2a1809;
+    border-radius: 2px 5px 3px 6px / 5px 2px 6px 3px; rotate: -1.2deg;
+    font: italic 16px/1.2 'IM Fell English', serif; text-decoration: none;
+    transition: color 160ms ease, border-color 160ms ease;
   }
+  .mischief:is(:hover, :focus-visible) { color: var(--color-wax); border-color: var(--color-wax); }
+  .mischief:focus-visible { outline: 2px solid var(--color-wax); outline-offset: 2px; }
+  :global(html.unfolding) .mischief { visibility: hidden; }
+
+  .route { fill: none; }
+  #map-walkers { pointer-events: none; }
+  .tag path { fill: #f1e4c6; stroke: #2a1809; stroke-width: 1; }
+  .tag text { font: italic 13px 'IM Fell English', serif; fill: #2a1809; }
+  :global(#map-prints path) { fill: #2a1809; }
+  @media (prefers-reduced-motion: reduce) { .note, a .edge, a text, .art path { transition: none; } }
 </style>
 
 <script>
-  const html = document.documentElement;
-  const closeRibbon = document.getElementById('map-close-ribbon');
-  const homeLink = document.getElementById('map-home-link'); // SVG title in MarauderMap
+  const NS = 'http://www.w3.org/2000/svg';
+  const FOOT = 'M0-5.6C2.2-5.6 2.8-3.1 2.3-1.2 2 .3-1.8.4-2.1-1.1-2.6-3.3-2.1-5.6 0-5.6ZM-1.6 1.7C-.7 1.3.9 1.3 1.7 1.7 2.1 4.6-2 4.8-1.6 1.7Z';
+  const PAW = 'M0-.4C1.5-.4 2 1.8 0 1.9-2 1.8-1.5-.4 0-.4ZM-2-2.2a.8 1 0 1 0 .1 0ZM0-3a.8 1 0 1 0 .1 0ZM2-2.2a.8 1 0 1 0 .1 0Z';
+  const prints = document.querySelector<SVGGElement>('#map-prints')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function lockScroll() {
-    document.body.classList.add('h-screen', 'overflow-hidden');
-    document.body.style.minHeight = '';
-  }
+  document.querySelectorAll<SVGGElement>('#map-walkers > g').forEach((g) => {
+    const route = g.querySelector<SVGPathElement>('.route')!;
+    const tag = g.querySelector<SVGGElement>('.tag');
+    const paw = g.dataset.gait === 'paw';
+    const stride = paw ? 9 : 11;
+    const steps = Math.floor(route.getTotalLength() / stride);
+    let step = Math.floor(steps * Number(g.dataset.start));
+    let dir = 1;
 
-  function goHome(e) {
-    // Prefer the click/pointer origin so the ink bleeds outward from where
-    // the user actually clicked; keyboard activation (Enter/Space) has no
-    // clientX/clientY, so fall back to the viewport center.
-    const x = e && typeof e.clientX === 'number' ? e.clientX : window.innerWidth / 2;
-    const y = e && typeof e.clientY === 'number' ? e.clientY : window.innerHeight / 2;
+    const tread = (fade: boolean) => {
+      const a = route.getPointAtLength(step * stride);
+      const b = route.getPointAtLength(step * stride + dir * 2);
+      const heading = Math.atan2(b.y - a.y, b.x - a.x);
+      const side = step % 2 ? 1 : -1;
+      const gap = paw ? 2.6 : 3.8;
+      const print = document.createElementNS(NS, 'path');
+      print.setAttribute('d', paw ? PAW : FOOT);
+      print.setAttribute('transform', `translate(${a.x - Math.sin(heading) * gap * side} ${a.y + Math.cos(heading) * gap * side}) rotate(${(heading * 180) / Math.PI + 90 + side * 6})`);
+      prints.append(print);
+      if (fade) print.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.06 }, { opacity: 0.8, offset: 0.5 }, { opacity: 0 }], { duration: 4600, fill: 'forwards' }).onfinish = () => print.remove();
+      tag?.setAttribute('transform', `translate(${a.x} ${a.y - 19})`);
+      step += dir;
+    };
 
-    if (typeof window.__inkTo === 'function') {
-      window.__inkTo('/', x, y);
-    } else {
-      window.location.href = '/';
+    if (still) {
+      for (let i = 0; i < 12; i++) tread(false);
+      return;
     }
-  }
-
-  /** Ceremony finished (or was skipped) → reveal the fully-drawn map. */
-  document.addEventListener('archives:ceremony-done', () => {
-    html.setAttribute('data-archives-state', 'map');
-    lockScroll();
+    // One foot at a time; pause at each end, then turn round and come back.
+    const walk = () => {
+      if (document.hidden) return void setTimeout(walk, 1000);
+      tread(true);
+      const end = step < 1 || step >= steps - 1;
+      if (end) dir = -dir;
+      setTimeout(walk, end ? 3800 : paw ? 210 : 340);
+    };
+    walk();
   });
 
-  /* Kick off the ceremony on load when we arrived via the swear CTA. The
-     pre-paint script already set state 'simple' so the map is covered. */
-  if (html.dataset.mapCeremony === '1') {
-    const firstVisit = !localStorage.getItem('archives-visited');
-    localStorage.setItem('archives-visited', '1');
-    // Drop ?ceremony=1 so a reload / share-link shows the map instantly.
-    history.replaceState(null, '', window.location.pathname);
-    // Next frame: MapCeremony's listener is registered by now.
-    requestAnimationFrame(() => {
-      document.dispatchEvent(
-        new CustomEvent('archives:ceremony', { detail: { firstVisit } })
-      );
-    });
-  }
-
-  // Record 'map' as the origin ONLY when a destination is opened FROM the map,
-  // so that interior page's back-link returns here. Any nav-button click clears
-  // it again (see InteriorNav), and the hero clears it on load — so the default
-  // is always the menu.
-  document.addEventListener('click', (e) => {
-    const t = e.target;
-    const link = t instanceof Element ? t.closest('a[href]') : null;
-    if (!link) return;
-    const href = link.getAttribute('href') || '';
-    if (/^(https?:|\/\/|mailto:|tel:|#)/.test(href)) return; // external / in-page
-    if (href === '/' || href === '/map' || href.indexOf('/map?') === 0) return; // hubs
-    try {
-      sessionStorage.setItem('archives-hub', 'map');
-    } catch (_) {}
+  // Biggest places first, so the two main ones lead.
+  let hints: number[] = [];
+  document.addEventListener('archives:unfolded', () => {
+    hints.forEach(clearTimeout);
+    hints = [];
+    const size = (a: Element) => Number((a as SVGAElement).dataset.scale);
+    [...document.querySelectorAll<SVGAElement>('a.place')]
+      .sort((a, b) => size(b) - size(a))
+      .forEach((a, i) => {
+        hints.push(window.setTimeout(() => a.classList.add('hint'), 350 + i * 170));
+        hints.push(window.setTimeout(() => a.classList.remove('hint'), 350 + i * 170 + 620));
+      });
   });
 
-  // "Mischief Managed." and the map's "THE ARCHIVES" title both go home.
-  closeRibbon?.addEventListener('click', goHome);
-  homeLink?.addEventListener('click', goHome);
-  homeLink?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+  document.querySelectorAll<SVGAElement>('a.place').forEach((a) => {
+    const id = a.querySelector('[id^="map-sign-"]')!.id.replace('map-sign-', '');
+    const note = document.querySelector(`[data-note="${id}"]`);
+    const sync = () => note?.classList.toggle('on', a.matches(':hover') || a.matches(':focus-visible'));
+    for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) a.addEventListener(e, sync);
+  });
+
+  // Opening a place from here makes its page's back link return to the map.
+  // (InteriorNav and the home page clear this again.)
+  document.querySelectorAll('a.place[href^="/"]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try { sessionStorage.setItem('archives-hub', 'map'); } catch {}
+    })
+  );
+
+  // Going home: the ink spreads from wherever you clicked.
+  document.querySelectorAll('[data-home]').forEach((a) =>
+    a.addEventListener('click', (event) => {
+      const e = event as MouseEvent;
+      const inkTo = (window as any).__inkTo;
+      if (!inkTo || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      goHome(e);
-    }
-  });
+      // detail is 0 for the keyboard, which has no position of its own.
+      inkTo('/', e.detail ? e.clientX : innerWidth / 2, e.detail ? e.clientY : innerHeight / 2);
+    })
+  );
 </script>

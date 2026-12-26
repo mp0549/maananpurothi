@@ -1,0 +1,21 @@
+/* The sheet's own surface: grain, darkened edges, and the folds it remembers.
+   Shared by the finished map and the unfolding paper so the two always match. */
+.map-grain {
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(120, 78, 24, 0.35) 100%),
+    url('/textures/parchment_texture1.jpg') center / cover;
+}
+/* Only where the whole sheet is in view; on phones the map slides under it. */
+@media (min-aspect-ratio: 6/5) {
+  .map-grain {
+    --crease: transparent 23.6%, rgba(96, 60, 20, 0.3) 24.96%, rgba(70, 40, 10, 0.62) 25%, rgba(96, 60, 20, 0.12) 25.08%, transparent 25.9%,
+      transparent 74.1%, rgba(96, 60, 20, 0.12) 74.92%, rgba(70, 40, 10, 0.62) 75%, rgba(96, 60, 20, 0.3) 75.04%, transparent 76.4%;
+    background:
+      linear-gradient(90deg, var(--crease)),
+      linear-gradient(180deg, var(--crease)),
+      radial-gradient(ellipse at center, transparent 55%, rgba(120, 78, 24, 0.35) 100%),
+      url('/textures/parchment_texture1.jpg') center / cover;
+  }
+}

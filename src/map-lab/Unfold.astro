@@ -1,0 +1,142 @@
+---
+/**
+ * Unfold.astro — the map arrives as a sealed packet, opens, and draws itself.
+ *
+ * The sheet is one piece of paper folded for real: a middle column, two side
+ * columns that close over it like doors, and a top and bottom flap on each.
+ * The outside of the doors is the cover. Fold angles, shading and scale are all
+ * computed from one clock in unfold.ts, so light always agrees with the paper.
+ *
+ * Plays on /map?ceremony=1. Skipped for reduced motion or animations off.
+ */
+import './sheet.css';
+
+const columns = ['left', 'mid', 'right'] as const;
+const rows = ['top', 'body', 'foot'] as const;
+---
+
+<!-- Before first paint, so the finished map never flashes. -->
+<script is:inline>
+  if (new URLSearchParams(location.search).get('ceremony') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('unfolding');
+  }
+  // The cursor footprints read this: they wait for the map to be out.
+  document.documentElement.dataset.archivesState = document.documentElement.classList.contains('unfolding') ? 'intro' : 'map';
+</script>
+
+<div id="unfold" aria-hidden="true">
+  <div class="desk"></div>
+  <div class="stage">
+    <div class="shadow"></div>
+    <div class="paper-rig">
+      {columns.map((col) => (
+        <div class={`col ${col}`} data-col={col}>
+          {rows.map((row) => (
+            <div class={`cell ${row}`} data-row={row}>
+              <div class="face front"><div class="whole map-grain"></div><i class="shade"></i></div>
+              {!(col === 'mid' && row === 'body') && (
+                <div class="face back">
+                  {col !== 'mid' && row === 'body' && (
+                    <div class="cover">
+                      <svg class="rules" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <path d="M3 5.4C30 4.6 66 5.3 97 4.9 97.4 36 96.8 66 97.2 95.2 68 95.8 34 94.9 2.8 95.4 3.3 64 2.6 34 3 5.4Z" />
+                        <path d="M4.3 7.6C34 7 65 7.5 95.8 7.2 95.5 38 96 68 95.7 92.9 64 92.6 35 93.3 4.2 92.8 4.6 62 4 36 4.3 7.6Z" />
+                      </svg>
+                      <div class="words">
+                        <p>Maanan Purothi</p>
+                        <p>Purveyor of Aids to the Insatiably Curious</p>
+                        <p>is proud to present</p>
+                        <p>THE ARCHIVES</p>
+                      </div>
+                      <svg class="seal" viewBox="-50 -50 100 100">
+                        <path class="wax" d="M2-43C17-46 25-35 35-29 46-22 42-9 45 3 47 17 36 24 30 33 22 43 9 40-2 44-15 47-24 37-33 31-44 24-41 10-45-1-47-14-37-22-31-31-23-42-11-39 2-43Z" />
+                        <circle class="rim" r="29" />
+                        <path class="star" d="M0-23 4.5-4.5 23 0 4.5 4.5 0 23-4.5 4.5-23 0-4.5-4.5ZM10-10 3.6-3.6M10 10 3.6 3.6M-10 10-3.6 3.6M-10-10-3.6-3.6" />
+                        <path class="crack" pathLength="1" d="M1-46-4-31 5-19-3-7 4 6-5 17 3 29-1 46" />
+                      </svg>
+                    </div>
+                  )}
+                  <i class="shade"></i>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <p class="skip">tap anywhere to skip</p>
+</div>
+
+<style>
+  #unfold { display: none; position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer; }
+  :global(html.unfolding) #unfold { display: block; }
+  /* The real map waits, untouchable and undrawn. */
+  :global(html.unfolding .sheet) { pointer-events: none; }
+
+  .desk { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 80% at 50% 45%, #4b321c 0%, #2a1a0d 55%, #140b05 100%); }
+  .stage { position: absolute; inset: 0; perspective: 2200px; }
+  .shadow { position: absolute; inset: 25%; background: rgba(8, 4, 1, 0.62); filter: blur(26px); will-change: transform; }
+
+  .paper-rig, .col, .cell { transform-style: preserve-3d; }
+  .paper-rig { position: absolute; inset: 0; will-change: transform; }
+
+  /* 25 / 50 / 25 both ways, so the closed packet is dead centre. */
+  .col { position: absolute; top: 0; height: 100%; }
+  .col.left { left: 0; width: 25%; transform-origin: 100% 50%; }
+  .col.mid { left: 25%; width: 50%; }
+  .col.right { left: 75%; width: 25%; transform-origin: 0 50%; }
+  .cell { position: absolute; left: 0; width: 100%; }
+  .cell.top { top: 0; height: 25%; transform-origin: 50% 100%; }
+  .cell.body { top: 25%; height: 50%; }
+  .cell.foot { top: 75%; height: 25%; transform-origin: 50% 0; }
+
+  .face { position: absolute; inset: -0.5px; /* overlap, so the desk can't show through a fold */ overflow: hidden; backface-visibility: hidden; background: #f1e4c6; }
+  .top > .back, .foot > .back { transform: rotateX(180deg); background: #e3d0a6; }
+  .body > .back { transform: rotateY(180deg); background: #ead9b3; }
+
+  /* Every inside face is a window on the same full sheet, grain and all, so the
+     last frame of the fold and the first frame of the map are identical. */
+  .whole { position: absolute; width: 100vw; height: 100dvh; margin: 0.5px; }
+  .mid .whole { left: -25vw; }
+  .right .whole { left: -75vw; }
+  .body .whole { top: -25dvh; }
+  .foot .whole { top: -75dvh; }
+  .back::before {
+    content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: 0.55;
+    background: url('/textures/parchment_texture1.jpg') center / 900px;
+  }
+  .shade { position: absolute; inset: 0; background: #1c0f04; opacity: 0; will-change: opacity; }
+
+  /* ── Cover: one design, printed across both doors ── */
+  .cover { position: absolute; top: 0; width: 200%; height: 100%; container-type: size; color: #2a1809; }
+  .right .cover { right: 0; }
+  .rules { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rules path { fill: none; stroke: #2a1809; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+  .rules path + path { stroke-width: 0.8; opacity: 0.7; }
+  .words { position: absolute; inset: 11cqh 9cqw auto; display: grid; justify-items: center; gap: 2.4cqh; text-align: center; font-family: 'IM Fell English', serif; line-height: 1.15; }
+  .words p { margin: 0; opacity: 0; }
+  .words p:nth-child(1) { font-size: min(8cqw, 10cqh); }
+  .words p:nth-child(2) { font-size: min(5.2cqw, 5.6cqh); font-style: italic; text-wrap: balance; }
+  .words p:nth-child(3) { font-size: min(4.6cqw, 4.6cqh); font-style: italic; }
+  .words p:nth-child(4) { font: 700 min(9cqw, 12cqh) / 1.1 'Cinzel Decorative', serif; letter-spacing: 0.05em; }
+  .seal { position: absolute; left: 50%; bottom: 9cqh; width: min(24cqh, 26cqw); translate: -50% 0; overflow: visible; filter: drop-shadow(0 2px 3px rgba(30, 10, 4, 0.5)); }
+  @container (max-aspect-ratio: 1/1) {
+    .words { top: 17cqh; gap: 3.6cqh; }
+    .words p:nth-child(1) { font-size: 11cqw; }
+    .words p:nth-child(2) { font-size: 7cqw; }
+    .words p:nth-child(3) { font-size: 6cqw; }
+    .words p:nth-child(4) { font-size: 10cqw; letter-spacing: 0.02em; }
+    .seal { bottom: 14cqh; }
+  }
+  .wax { fill: #8b1a1a; stroke: #6e1414; stroke-width: 2; }
+  .rim { fill: #7c1616; stroke: #a63a30; stroke-width: 1.4; }
+  .star { fill: #b04a3c; stroke: #b04a3c; stroke-width: 1.6; stroke-linecap: round; }
+  .crack { fill: none; stroke: #2d0606; stroke-width: 2.6; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+  .skip { position: absolute; inset: auto 0 1.4rem; margin: 0; text-align: center; font: italic 0.95rem 'IM Fell English', serif; color: #d8c090; }
+</style>
+
+<script>
+  import './unfold.ts';
+</script>

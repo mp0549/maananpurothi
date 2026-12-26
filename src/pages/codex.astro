@@ -51,7 +51,7 @@ const filters = ['Pinned', 'Research', 'Engineering', 'Community', 'All'].map((n
           <article
             class="parchment-card entry"
             data-categories={entry.categories.join(' ')}
-            style={`--rot: ${entry.rotation}deg`}
+            style={`--rot: ${entry.rotation}deg; --card: entry-${i}`}
             hidden={!entry.categories.includes('Pinned')}
           >
             <p class="entry-date">{entry.dateRange}</p>
@@ -137,10 +137,25 @@ const filters = ['Pinned', 'Research', 'Engineering', 'Community', 'All'].map((n
     });
   }
 
+  let latest: unknown;
   tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', (e) => {
       const filter = tab.dataset.filter ?? 'Pinned';
-      show(filter);
+      // Cards glide to their new places. Skipped for keyboard use (detail 0),
+      // reduced motion, and browsers without view transitions.
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (e.detail > 0 && !calm && 'startViewTransition' in document) {
+        const room = document.querySelector('.codex-room');
+        room?.classList.add('is-dealing');
+        const dealing = document.startViewTransition(() => show(filter));
+        latest = dealing;
+        dealing.finished.finally(() => {
+          // a quicker second click may have started another deal already
+          if (latest === dealing) room?.classList.remove('is-dealing');
+        });
+      } else {
+        show(filter);
+      }
       const url = new URL(location.href);
       if (filter === 'Pinned') url.searchParams.delete('show');
       else url.searchParams.set('show', filter.toLowerCase());

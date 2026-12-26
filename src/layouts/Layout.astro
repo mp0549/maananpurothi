@@ -6,6 +6,9 @@
  */
 import InteriorNav from '@/components/InteriorNav.astro';
 import Footer from '@/components/Footer.astro';
+import InkOverlay from '../components/InkOverlay.astro';
+import MotionSetting from '../components/MotionSetting.astro';
+import PageTurn from '../components/PageTurn.astro';
 import '@/styles/global.css';
 import '@/styles/prose.css';
 
@@ -42,6 +45,11 @@ const isMap = variant === 'map';
     <title>{title}</title>
     <script defer src="/_vercel/insights/script.js"></script>
 
+    <MotionSetting />
+
+    <!-- Only interior pages turn; trips to and from the menu/map get the ink. -->
+    {!isMap && <PageTurn />}
+
     <!-- Ink-entry: applied before first paint so new page starts already covered -->
     <script is:inline>
       try {
@@ -65,6 +73,7 @@ const isMap = variant === 'map';
     </main>
 
     {!isMap && <Footer />}
+    {!isMap && <div id="turning-leaf" aria-hidden="true"></div>}
 
     <!-- Scroll-reveal observer (no-op on pages without .scroll-reveal elements) -->
     <script>
@@ -102,9 +111,7 @@ const isMap = variant === 'map';
     </script>
 
     <!-- ── Ink bleed transition overlay ───────────────────────────────────── -->
-    <div id="ink-overlay" aria-hidden="true">
-      <div id="ink-blob"></div>
-    </div>
+    <InkOverlay />
 
     <!-- Ink transition logic -->
     <script is:inline>
@@ -127,22 +134,58 @@ const isMap = variant === 'map';
             overlay.classList.add('ink-receding');
             setTimeout(function () {
               overlay.classList.remove('ink-receding');
-            }, 340);
+            }, 420);
           });
         });
       }
 
       /* ── Spread: cover the screen, then navigate ────────────────────────── */
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
       function spread(originX, originY, href) {
+        // the overlay is hidden for reduced motion, so don't wait on it
+        if (calm.matches) { window.location.href = href; return; }
         blob.style.left = originX + 'px';
         blob.style.top  = originY + 'px';
+        overlay.style.setProperty('--ink-x', originX + 'px');
+        overlay.style.setProperty('--ink-y', originY + 'px');
+        // how far the flood must grow to reach the furthest corner: it is
+        // 340vmax across and its shallowest point is 0.83 of the way out. Going
+        // no further means it is still moving when the page changes.
+        var w = window.innerWidth, h = window.innerHeight;
+        var reach = Math.hypot(Math.max(originX, w - originX), Math.max(originY, h - originY));
+        overlay.style.setProperty('--ink-full', (reach / (Math.max(w, h) * 1.7 * 0.83)).toFixed(3));
+        // a different way round each time, so it isn't the same splat twice
+        overlay.style.setProperty('--ink-turn', Math.round(Math.random() * 360) + 'deg');
         overlay.classList.add('ink-spreading');
 
         setTimeout(function () {
           try { sessionStorage.setItem('ink-pending', '1'); } catch (_) {}
           window.location.href = href;
-        }, 295);
+        }, 560);
       }
+
+      /* Fetch a page as soon as someone points at its link, so it is ready when
+         the ink (or the page turn) needs it. */
+      var fetched = {};
+      function prefetch(e) {
+        var link = e.target instanceof Element && e.target.closest('a[href^="/"]');
+        if (!link || link.target === '_blank' || link.pathname === location.pathname || fetched[link.href]) return;
+        fetched[link.href] = true;
+        var hint = document.createElement('link');
+        hint.rel = 'prefetch';
+        hint.href = link.href;
+        document.head.appendChild(hint);
+      }
+      document.addEventListener('pointerover', prefetch, { passive: true });
+      document.addEventListener('focusin', prefetch);
+
+      /* Coming back with the browser's Back button can restore this page exactly
+         as it was left: covered in ink. Wipe it. */
+      window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        overlay.classList.remove('ink-spreading');
+        try { sessionStorage.removeItem('ink-pending'); } catch (_) {}
+      });
 
       /* ── Expose for non-<a> triggers (e.g. map.astro's "Mischief Managed."
          button and the map's SVG home-link) that want the same ink-bleed

@@ -1,0 +1,135 @@
+---
+/*
+  Page turn between interior pages. Goes in <head>; Layout also renders the
+  empty #turning-leaf that becomes the back of the sheet (styles in global.css).
+
+  The browser takes the pictures of the old and new page (cross-document view
+  transitions; browsers without them just navigate). The script rolls the sheet
+  over a cylinder that travels from the bottom right corner to the spine: the
+  picture is cut along the roll, and the part that has gone over the top is
+  drawn as the back of the leaf.
+*/
+---
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+</style>
+<!-- wait for the page itself, so the turn never uncovers a half-loaded one -->
+<link rel="expect" href="#turning-leaf" blocking="render" />
+<script is:inline>
+  (function () {
+    var DURATION = 1000;
+    var LEAN = 0.5; // radians the roll leans by when the corner is first lifted
+
+    // Which way the leaf turns follows the nav order; a note is one leaf
+    // deeper than the Notes page.
+    function place(path) {
+      var order = ['/about', '/now', '/codex', '/garden'];
+      for (var i = 0; i < order.length; i++) {
+        if (path.indexOf(order[i]) === 0) {
+          return i + (path.replace(/\/+$/, '').length > order[i].length ? 0.5 : 0);
+        }
+      }
+      return order.length;
+    }
+
+    /* One moment of the turn, t from 0 (flat) to 1 (gone). */
+    function moment(t, W, H, r) {
+      var e = t * t * (3 - 2 * t);
+      var lean = LEAN * (1 - e);
+      var ax = W - e * (W + r + 60); // where the roll meets the bottom edge
+      var nx = -Math.cos(lean), ny = -Math.sin(lean); // towards the flat part
+      var dx = -ny, dy = nx;                          // along the roll
+      var half = Math.PI * r;                         // paper on the roll
+
+      // s: how far past the start of the roll a point on the sheet lies
+      function s(x, y) { return -((x - ax) * nx + (y - H) * ny); }
+
+      // walk round the sheet, stopping wherever an edge bends over the roll
+      var corners = [[0, 0], [W, 0], [W, H], [0, H]];
+      var outline = [];
+      corners.forEach(function (p, i) {
+        var q = corners[(i + 1) % 4];
+        var a = s(p[0], p[1]), b = s(q[0], q[1]);
+        var stops = [0];
+        for (var k = 0; k <= 12; k++) {
+          var f = (half * k / 12 - a) / (b - a);
+          if (f > 0 && f < 1) stops.push(f);
+        }
+        stops.sort(function (m, n) { return m - n; }).forEach(function (f) {
+          var x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f;
+          outline.push({ s: s(x, y), v: (x - ax) * dx + (y - H) * dy });
+        });
+      });
+
+      function lands(at) { // sheet to screen, measured from the roll
+        return at <= 0 ? -at : at < half ? -r * Math.sin(at / r) : at - half;
+      }
+      function polygon(points) {
+        return points.length < 3
+          ? 'polygon(0 0, 0 0, 0 0)'
+          : 'polygon(' + points.map(function (p) {
+              return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px';
+            }).join(',') + ')';
+      }
+
+      var up = W * 0.6; // room in the leaf's box below the bottom edge
+      return {
+        front: polygon(outline.filter(function (p) { return p.s <= half / 2 + 0.01; })
+          .map(function (p) {
+            var u = lands(p.s);
+            return [ax + u * nx + p.v * dx, H + u * ny + p.v * dy];
+          })),
+        back: polygon(outline.filter(function (p) { return p.s >= half / 2 - 0.01; })
+          .map(function (p) { return [lands(p.s) + r, p.v + up]; })),
+        matrix: 'matrix(' + [nx, ny, dx, dy,
+          ax - r * nx - up * dx, H - r * ny - up * dy].join(',') + ')'
+      };
+    }
+
+    window.addEventListener('pagereveal', function (event) {
+      var turn = event.viewTransition;
+      if (!turn) return;
+      var root = document.documentElement;
+      var from = window.navigation && navigation.activation && navigation.activation.from;
+      var back = !!from && place(new URL(from.url).pathname) > place(location.pathname);
+      root.dataset.turn = back ? 'back' : 'forward';
+      function done() {
+        delete root.dataset.turn;
+        ['--roll', '--sheet-cut', '--leaf-cut', '--leaf-place'].forEach(function (name) {
+          root.style.removeProperty(name);
+        });
+      }
+      turn.finished.then(done, done);
+
+      turn.ready.then(function () {
+        var box = getComputedStyle(root, '::view-transition-group(root)');
+        var W = parseFloat(box.width) || innerWidth;
+        var H = parseFloat(box.height) || innerHeight;
+        var r = Math.max(26, Math.min(W * 0.055, 80));
+        root.style.setProperty('--roll', r + 'px');
+
+        // The cut page and the leaf must move as one. As two animations the
+        // browser may run them on different threads, and a strip of the old page
+        // shows beside the roll; so one loop draws both. The empty animation
+        // only keeps the transition open while the loop runs.
+        var clock = root.animate([{ opacity: 1 }, { opacity: 1 }], {
+          duration: DURATION, pseudoElement: '::view-transition-new(turning-leaf)'
+        });
+        function draw() {
+          var t = Math.min(1, (clock.currentTime || 0) / DURATION);
+          var m = moment(back ? 1 - t : t, W, H, r);
+          root.style.setProperty('--sheet-cut', m.front);
+          root.style.setProperty('--leaf-cut', m.back);
+          root.style.setProperty('--leaf-place', m.matrix);
+        }
+        (function next() {
+          if (clock.playState === 'finished' || !root.dataset.turn) return;
+          draw();
+          requestAnimationFrame(next);
+        })();
+      }).catch(function () {}); // skipped, e.g. by a quick second click
+    });
+  })();
+</script>

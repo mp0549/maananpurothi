@@ -39,12 +39,9 @@ function splitLead(text: string, mark: '.' | '?'): [string, string] {
         <!-- Bookplate. To use a photo instead, swap the <img> below. -->
         <div class="bookplate">
           <p class="bookplate-motto">Ex Libris</p>
-          <img
-            class="bookplate-art"
-            src="/accents/nobg/ship1-nobg.png"
-            alt=""
-            decoding="async"
-          />
+          <div class="bookplate-art">
+            <img src="/accents/nobg/ship1-nobg.png" alt="" decoding="async" />
+          </div>
           <p class="bookplate-name">Maanan Purothi</p>
           <p class="bookplate-roles">{caption.roles.replaceAll(" ♦", "\u00a0♦")}</p>
           <p class="bookplate-place">{caption.location}</p>
@@ -96,6 +93,11 @@ function splitLead(text: string, mark: '.' | '?'): [string, string] {
             <figure class="about-quote">
               <blockquote>&ldquo;{whereImGoing.quote}&rdquo;</blockquote>
               {whereImGoing.cite && <figcaption>{whereImGoing.cite}</figcaption>}
+              <!-- a route inked across the page, ending where the treasure is -->
+              <svg class="about-route scroll-reveal" viewBox="0 0 280 56" aria-hidden="true" focusable="false">
+                <path class="route-line" d="M6 40C34 8 62 10 84 30S132 56 156 34s44-32 66-14 20 16 34 14" />
+                <path class="route-mark" d="M259 27l12 13M272 26l-13 15" />
+              </svg>
             </figure>
           )}
         </section>
@@ -106,8 +108,8 @@ function splitLead(text: string, mark: '.' | '?'): [string, string] {
           <h2>{marginalia.heading}</h2>
           {(marginalia.paragraphs ?? []).map((p) => <p><ProseText text={p} /></p>)}
           {(marginalia.notes ?? []).length > 0 && (
-            <ul class="margin-notes">
-              {(marginalia.notes ?? []).map((n) => <li><ProseText text={n} /></li>)}
+            <ul class="margin-notes scroll-reveal">
+              {(marginalia.notes ?? []).map((n, i) => <li style={`--i: ${i}`}><ProseText text={n} /></li>)}
             </ul>
           )}
         </section>

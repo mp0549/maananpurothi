@@ -63,12 +63,12 @@ const summaryParagraphs = (note.summary ?? '')
 
 // Teeth are measured in px from the bottom edge, so a long (or expanded) card
 // tears exactly like a short one instead of stretching.
-const clipPath = clipPaths[index % 6].replace(/ (9[3-9])%/g, (_, y) => ` calc(100% - ${(100 - Number(y)) * 2.5}px)`);
+const clipPath = clipPaths[index % 6].replace(/ (9[3-9])%(?=[,)])/g, (_, y) => ` calc(100% - ${(100 - Number(y)) * 2.5}px)`);
 const showBotanical = index % 2 === 1;
 const botanicalSVG = botanicalSVGs[Math.floor(index / 2) % 3];
 ---
 
-<div class="garden-note-wrapper" data-idx={index} data-tags={note.tags.join(',')}>
+<div class="garden-note-wrapper is-pinning" style={`--i: ${index}`} data-idx={index} data-tags={note.tags.join(',')}>
   <!-- Physical pushpin -->
   <div class="garden-pin" aria-hidden="true"></div>
 
@@ -104,8 +104,7 @@ const botanicalSVG = botanicalSVGs[Math.floor(index / 2) % 3];
           Read dispatch &rarr;
         </button>
 
-        <div class="garden-expanded" aria-hidden="true">
-          <div class="garden-expanded-inner">
+        <div class="garden-expanded">
             {summaryParagraphs.map((p) => (
               <p class="garden-summary-text"><ProseText text={p} /></p>
             ))}
@@ -114,7 +113,6 @@ const botanicalSVG = botanicalSVGs[Math.floor(index / 2) % 3];
               <a href={`/garden/${note.slug}`} class="see-full-dispatch" aria-label={`See full dispatch: ${note.title}`}>See full dispatch &rarr;</a>
               <button class="close-dispatch-btn" type="button">Close &uarr;</button>
             </div>
-          </div>
         </div>
       </>
     ) : (

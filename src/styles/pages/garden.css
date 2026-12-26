@@ -107,10 +107,11 @@
   cursor: default;
   --rot: 0deg;
   transform: rotate(var(--rot));
+  transform-origin: top center; /* hangs from its pin */
   /* a filter, because the torn clip-path cuts off any box-shadow */
   filter: drop-shadow(0 3px 5px rgba(28, 18, 8, 0.2));
   transition:
-    transform  0.22s var(--ease-entrance),
+    transform  0.7s var(--ease-swing),
     opacity    0.22s ease,
     filter     0.22s ease;
 }
@@ -120,9 +121,32 @@
 .garden-note-wrapper:nth-child(3n+2) { --rot:  0.7deg; }
 .garden-note-wrapper:nth-child(3n+3) { --rot: -0.4deg; }
 
-.garden-note-wrapper:hover,
-.garden-note-wrapper.is-expanded {
-  transform: rotate(0deg) translateY(-3px);
+/* brushing past a note sets it swinging (real pointers only) */
+@media (hover: hover) and (pointer: fine) {
+  .garden-note-wrapper:hover {
+    transform: rotate(calc(var(--rot) * -1));
+  }
+
+  .garden-note-wrapper:hover .garden-note-title {
+    color: var(--color-gold);
+  }
+}
+
+/* an open note hangs straight, so it reads easily */
+.garden-note-wrapper.is-open {
+  transform: rotate(0deg);
+}
+
+/* on arrival each note is pinned up in turn and swings to rest */
+@keyframes note-pin {
+  0%   { opacity: 0; transform: translateY(-10px) rotate(calc(var(--rot) - 5deg)); }
+  40%  { opacity: 1; transform: rotate(calc(var(--rot) + 1.8deg)); }
+  70%  { transform: rotate(calc(var(--rot) - 0.7deg)); }
+  100% { transform: rotate(var(--rot)); }
+}
+
+.garden-note-wrapper.is-pinning {
+  animation: note-pin 0.7s ease-out calc(var(--i) * 70ms) backwards;
 }
 
 /* Filtered-out: fade, desaturate, push back — rotation preserved */
@@ -198,10 +222,6 @@
   transition: color 0.2s ease;
 }
 
-.garden-note-wrapper:hover .garden-note-title {
-  color: var(--color-gold);
-}
-
 .garden-note-rule {
   height: 1px;
   background: linear-gradient(to right, rgba(196, 169, 106, 0.5), transparent);
@@ -243,23 +263,14 @@
 }
 
 /* ── Expanded content panel ──────────────────────────────────────────────── */
+/* Shown and hidden outright; garden.astro animates the reveal with clip-path and
+   translate, so no layout property is ever animated. */
 .garden-expanded {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden; /* also keeps its links out of the tab order */
-  transition: grid-template-rows 0.25s var(--ease-entrance), opacity 0.2s ease,
-    visibility 0.25s;
-}
-
-.garden-expanded-inner {
-  overflow: hidden;
+  display: none;
 }
 
 .garden-note-wrapper.is-expanded .garden-expanded {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
+  display: block;
 }
 
 .garden-summary-text {
@@ -311,9 +322,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .garden-note-wrapper,
-  .garden-expanded {
-    transition: none;
+  .garden-note-wrapper {
+    transition: opacity 0.2s ease;
+  }
+
+  .garden-note-wrapper:hover {
+    transform: rotate(var(--rot));
+  }
+
+  .garden-note-wrapper.is-pinning {
+    animation: none;
   }
 
   .garden-note-wrapper.is-appearing,

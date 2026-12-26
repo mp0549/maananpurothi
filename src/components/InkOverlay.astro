@@ -1,0 +1,91 @@
+---
+/*
+  The ink that covers the page on trips to and from the menu and map: a splat
+  where you clicked, droplets thrown out of it, then a flood. The shapes are
+  drawn here once at render time (fixed seed, so every page has the same ink);
+  the movement is in global.css and the logic in Layout.astro.
+*/
+type Point = [number, number];
+
+let seed = 11;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const between = (a: number, b: number) => a + (b - a) * random();
+
+/** A smooth closed line through the points. */
+function smooth(points: Point[]) {
+  const n = points.length;
+  const at = (i: number) => points[(i + n) % n];
+  const f = (v: number) => v.toFixed(1);
+  let d = `M${f(points[0][0])} ${f(points[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`;
+  }
+  return d + 'Z';
+}
+
+/* The splat: a lumpy pool with thin arms that end in beads. */
+const ARMS = 13;
+const splat: Point[] = [];
+for (let i = 0; i < ARMS; i++) {
+  const angle = ((i + between(-0.25, 0.25)) / ARMS) * Math.PI * 2;
+  const pool = between(195, 235);
+  const reach = i % 3 === 0 ? between(400, 480) : between(270, 370);
+  const neck = between(6, 11);
+  const bead = neck + between(5, 13);
+  // along the arm, then to its side
+  const point = (along: number, side: number): Point => [
+    Math.cos(angle) * along - Math.sin(angle) * side,
+    Math.sin(angle) * along + Math.cos(angle) * side,
+  ];
+  splat.push(
+    point(pool, -38), point(pool + 35, -neck - 3), point(reach - bead * 2.4, -neck),
+    point(reach - bead, -bead), point(reach, 0), point(reach - bead, bead),
+    point(reach - bead * 2.4, neck), point(pool + 35, neck + 3), point(pool, 38),
+  );
+}
+
+/* The flood: a disc whose edge wanders in slow and quick waves that never line
+   up, so it creeps like a spill. Its narrowest radius (at least 416 of 500)
+   is what --ink-full in Layout.astro counts on to cover the screen. */
+const flood: Point[] = Array.from({ length: 90 }, (_, i) => {
+  const angle = (i / 90) * Math.PI * 2;
+  const radius =
+    460 +
+    15 * Math.sin(3 * angle + 0.7) +
+    12 * Math.sin(5 * angle + 2.1) +
+    9 * Math.sin(11 * angle + 4) * Math.sin(2 * angle + 1) +
+    7 * Math.sin(17 * angle + 0.4) * Math.sin(3 * angle + 2.6);
+  return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+});
+
+/* Droplets: angle, distance and size (vmax), and when they leave (ms). */
+const drops = Array.from({ length: 16 }, (_, i) => ({
+  angle: Math.round((i / 16) * 360 + between(-10, 10)),
+  distance: between(15, 34).toFixed(1),
+  size: (i % 4 === 0 ? between(2.4, 3.4) : between(0.7, 1.7)).toFixed(1),
+  delay: Math.round(between(0, 70)),
+}));
+---
+<div id="ink-overlay" aria-hidden="true">
+  {drops.map(({ angle, distance, size, delay }) => (
+    <svg
+      class="ink-drop"
+      viewBox="-70 -30 100 60"
+      style={`--a: ${angle}deg; --d: ${distance}vmax; --s: ${size}vmax; animation-delay: ${delay}ms`}
+    >
+      <path d="M-68 0C-40 -3 -26 -24 0 -24A24 24 0 0 1 0 24C-26 24 -40 3 -68 0Z"></path>
+      <ellipse class="ink-shine" cx="5" cy="-11" rx="9" ry="4"></ellipse>
+    </svg>
+  ))}
+  <svg class="ink-splat" viewBox="-500 -500 1000 1000">
+    <path d={smooth(splat)}></path>
+    <path class="ink-shine" d="M-128 -62C-112 -118 -64 -150 -8 -150C-58 -132 -98 -104 -128 -62Z"></path>
+    <ellipse class="ink-shine" cx="26" cy="-146" rx="13" ry="5"></ellipse>
+  </svg>
+  <!-- last, so it washes over the splat and droplets -->
+  <svg id="ink-blob" viewBox="-500 -500 1000 1000"><path d={smooth(flood)}></path></svg>
+</div>

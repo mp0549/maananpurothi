@@ -1,0 +1,52 @@
+---
+/*
+  The visitor's animations on/off choice, for every page. Goes early in <head>,
+  before anything that asks about motion. The switch itself is on the homepage
+  (PlainArchives); the matching styles are in global.css.
+
+  "Off" behaves like the device's own reduced-motion setting: scripts that ask
+  matchMedia('(prefers-reduced-motion: ...)') get the visitor's answer, so no
+  component needs to know about the switch.
+*/
+---
+<script is:inline>
+  (function () {
+    var KEY = 'archives-motion';
+    var root = document.documentElement;
+    var native = window.matchMedia.bind(window);
+    var device = native('(prefers-reduced-motion: reduce)');
+    var asked = []; // live queries, told when the choice changes
+
+    function isOff() { return root.dataset.motion === 'off'; }
+    try { if (localStorage.getItem(KEY) === 'off') root.dataset.motion = 'off'; } catch (_) {}
+
+    window.matchMedia = function (query) {
+      var list = native(query);
+      if (!/^\(prefers-reduced-motion(: *(reduce|no-preference))?\)$/.test(String(query).trim())) return list;
+      var wantsMotion = /no-preference/.test(query);
+      Object.defineProperty(list, 'matches', {
+        get: function () { return (isOff() || device.matches) !== wantsMotion; }
+      });
+      asked.push(list);
+      return list;
+    };
+
+    window.archivesMotion = {
+      /** the device itself asks for less motion, which the switch can't undo */
+      get deviceReduced() { return device.matches; },
+      get on() { return !isOff() && !device.matches; },
+      set: function (on) {
+        if (on) delete root.dataset.motion; else root.dataset.motion = 'off';
+        try { on ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, 'off'); } catch (_) {}
+        asked.forEach(function (list) {
+          list.dispatchEvent(new MediaQueryListEvent('change', { matches: list.matches, media: list.media }));
+        });
+      }
+    };
+
+    // the page turn is started by CSS, so it has to be called off here
+    window.addEventListener('pageswap', function (e) {
+      if (e.viewTransition && isOff()) e.viewTransition.skipTransition();
+    });
+  })();
+</script>

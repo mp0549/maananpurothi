@@ -133,6 +133,12 @@ const currentState = (href: string) =>
     transform: rotate(0deg);
   }
 
+  /* pressing the seal into the wax */
+  .brand:active .brand-seal {
+    transform: rotate(-3deg) scale(0.93);
+    transition-duration: 100ms;
+  }
+
   .brand-text {
     display: grid; /* title and label share one cell, so swapping never shifts */
     align-items: center;

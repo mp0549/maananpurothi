@@ -39,6 +39,8 @@
   /* motion tokens — one elegant entrance curve, one punchy hover/press curve */
   --ease-entrance: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-hover:    cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* a damped pendulum, for things that hang or float (pinned notes, the ship) */
+  --ease-swing: linear(0, 0.5 10%, 1.12 22%, 1.28 30%, 1.1 42%, 0.9 54%, 0.93 64%, 1.03 78%, 1);
 
   /* one focus ring for the whole site, so every ring matches */
   --focus-ring: 2px solid var(--color-gold);
@@ -203,8 +205,10 @@
   .nav-link::after {
     content: '';
     @apply absolute left-0 bottom-0 h-px bg-gold;
-    width: 0;
-    transition: width 0.3s ease;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s var(--ease-hover);
   }
 
   .nav-link:hover {
@@ -212,7 +216,7 @@
   }
 
   .nav-link:hover::after {
-    width: 100%;
+    transform: scaleX(1);
   }
 
   /* ── Texture overlay mixin ───────────────────────────────────────────────── */
@@ -224,7 +228,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url('/textures/parchment_texture1.jpg');
+    background-image: url('/textures/parchment_texture1-small.webp');
     background-size: 400px 400px;
     background-repeat: repeat;
     mix-blend-mode: multiply;
@@ -543,7 +547,7 @@
 html.ink-entry #ink-blob {
   top:       50% !important;
   left:      50% !important;
-  transform: translate(-50%, -50%) scale(1) !important;
+  transform: translate(-50%, -50%) scale(0.52) !important;
   animation: none !important;
 }
 
@@ -553,44 +557,52 @@ html.ink-entry #ink-blob {
   z-index:        9999;
   overflow:       hidden;
   pointer-events: none;
-  /*
-    Gooey effect: high contrast snaps the blurred blob edges from a soft
-    gradient into crisp, irregular organic shapes — the ink-bleed look.
-  */
-  filter: contrast(15);
+}
+
+/* Blue-black, like iron-gall ink. The faint wider line round every shape is ink
+   soaking into the paper. */
+#ink-overlay path {
+  fill:         #14182b;
+  stroke:       rgba(38, 48, 92, 0.3);
+  stroke-width: 9px;
+  paint-order:  stroke;
+}
+#ink-overlay #ink-blob path {
+  stroke-width: 2.5px; /* drawn far larger than the rest */
+}
+#ink-overlay .ink-shine {
+  fill:   rgba(196, 208, 240, 0.5);
+  stroke: none;
 }
 
 /*
-  The blob is a circle large enough to cover the viewport from any corner.
-  300vmax radius (= 1.5× the larger dimension) exceeds the viewport diagonal
-  for any realistic screen size.
+  The flood (shapes are in components/InkOverlay.astro). Big enough that its
+  rough edge clears the furthest corner from any click.
   top/left default to 50%/50% (centred); JS overrides them to the click origin.
 */
 #ink-blob {
-  position:      absolute;
-  width:         300vmax;
-  height:        300vmax;
-  top:           50%;
-  left:          50%;
-  background:    #1c1208;
-  border-radius: 50%;
-  transform:     translate(-50%, -50%) scale(0);
-  /*
-    Blur creates a soft gradient at the blob's edge. Combined with the
-    parent's contrast filter this snaps to organic ink-bleed shapes.
-  */
-  filter:        blur(30px);
-  will-change:   transform;
+  position:    absolute;
+  width:       340vmax;
+  height:      340vmax;
+  max-width:   none;
+  top:         50%;
+  left:        50%;
+  transform:   translate(-50%, -50%) scale(0);
+  will-change: transform;
 }
 
 /* Keyframes — translate preserved so the blob stays at its origin position */
+/* Wells up out of the splat while it is still landing. It speeds up all the way
+   and stops exactly at full cover (--ink-full, from Layout.astro), so there is
+   no pause before the next page. */
 @keyframes ink-spread {
   from { transform: translate(-50%, -50%) scale(0); }
-  to   { transform: translate(-50%, -50%) scale(1); }
+  to   { transform: translate(-50%, -50%) scale(var(--ink-full, 1)); }
 }
 
 @keyframes ink-recede {
-  from { transform: translate(-50%, -50%) scale(1); }
+  /* from the centre, 0.52 just covers the corners */
+  from { transform: translate(-50%, -50%) scale(0.52); }
   to   { transform: translate(-50%, -50%) scale(0); }
 }
 
@@ -599,7 +611,48 @@ html.ink-entry #ink-blob {
   pointer-events: all;
 }
 #ink-overlay.ink-spreading #ink-blob {
-  animation: ink-spread 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* 100 + 460ms: Layout.astro navigates when it ends */
+  animation: ink-spread 460ms cubic-bezier(0.45, 0, 0.8, 0.7) 100ms both;
+}
+
+/* The splat lands where you clicked. */
+.ink-splat {
+  position:  absolute;
+  left:      var(--ink-x, 50%);
+  top:       var(--ink-y, 50%);
+  width:     clamp(260px, 30vmax, 460px);
+  max-width: none;
+  translate: -50% -50%;
+  rotate:    var(--ink-turn, 0deg);
+  opacity:   0;
+}
+#ink-overlay.ink-spreading .ink-splat {
+  opacity:   1;
+  animation: ink-land 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ink-land {
+  from { transform: scale(0.25); }
+  to   { transform: scale(1); }
+}
+
+/* Droplets fly out of it, tails trailing, and are swallowed by the flood. */
+.ink-drop {
+  position:  absolute;
+  left:      var(--ink-x, 50%);
+  top:       var(--ink-y, 50%);
+  width:     calc(var(--s) * 1.7);
+  max-width: none;
+  translate: -50% -50%;
+  overflow:  visible;
+  opacity:   0;
+}
+#ink-overlay.ink-spreading .ink-drop {
+  opacity:   1;
+  animation: ink-fling 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes ink-fling {
+  from { transform: rotate(var(--a)) scale(1.5, 0.6); }
+  to   { transform: rotate(var(--a)) translateX(var(--d)) scale(1); }
 }
 
 /* Statically covered — snap to full coverage with no animation */
@@ -607,7 +660,7 @@ html.ink-entry #ink-blob {
   pointer-events: all;
 }
 #ink-overlay.ink-covered #ink-blob {
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(-50%, -50%) scale(0.52);
   animation: none;
 }
 
@@ -616,7 +669,82 @@ html.ink-entry #ink-blob {
   pointer-events: all;
 }
 #ink-overlay.ink-receding #ink-blob {
-  animation: ink-recede 340ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  animation: ink-recede 420ms cubic-bezier(0.3, 0.2, 0.5, 1) forwards;
+}
+
+/* ── Page turn between interior pages ─────────────────────────────────────
+   The movement is in components/PageTurn.astro; this is the paper. Order from
+   the bottom: the page underneath, the turning page, the back of the leaf, and
+   the header, which stays put. */
+.interior-nav {
+  view-transition-name: site-nav;
+}
+
+#turning-leaf {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+html[data-turn] #turning-leaf {
+  view-transition-name: turning-leaf;
+}
+
+html[data-turn]::view-transition {
+  pointer-events: none;
+}
+
+html[data-turn]::view-transition-old(root),
+html[data-turn]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-turn='forward']::view-transition-old(root) {
+  z-index: 1;
+  clip-path: var(--sheet-cut);
+}
+html[data-turn='back']::view-transition-new(root) {
+  /* nothing laid down yet until the first frame is drawn */
+  clip-path: var(--sheet-cut, polygon(0 0, 0 0, 0 0));
+}
+
+html[data-turn]::view-transition-group(turning-leaf) {
+  z-index: 2;
+  animation: none;
+  /* thrown by the raised sheet, onto both pages */
+  filter: drop-shadow(6px 8px 26px rgba(28, 18, 8, 0.5));
+}
+html[data-turn]::view-transition-group(site-nav) {
+  z-index: 3;
+}
+
+/* The box starts at the outer edge of the roll, so the light and shade across
+   the curve are a plain left-to-right gradient in units of its radius. */
+html[data-turn]::view-transition-new(turning-leaf) {
+  animation: none;
+  mix-blend-mode: normal;
+  width: 160vmax;
+  height: 260vmax;
+  transform-origin: 0 0;
+  transform: var(--leaf-place);
+  clip-path: var(--leaf-cut, polygon(0 0, 0 0, 0 0));
+  background:
+    linear-gradient(
+      to right,
+      rgba(58, 39, 22, 0.62) 0,
+      rgba(58, 39, 22, 0.3) calc(var(--roll) * 0.14),
+      rgba(255, 250, 235, 0.15) calc(var(--roll) * 0.42),
+      rgba(255, 250, 235, 0.6) calc(var(--roll) * 0.75),
+      rgba(255, 250, 235, 0.25) calc(var(--roll) * 1.2),
+      rgba(58, 39, 22, 0.1) calc(var(--roll) * 2.4),
+      rgba(58, 39, 22, 0.04) calc(var(--roll) * 6)
+    ),
+    /* a wash of the page colour, so the back matches the front */
+    linear-gradient(rgba(245, 236, 215, 0.62) 0 100%),
+    url('/textures/parchment_texture2-small.webp') 0 0 / 400px 400px,
+    var(--color-parchment-aged);
 }
 
 /* Respect motion preferences */
@@ -624,4 +752,23 @@ html.ink-entry #ink-blob {
   #ink-overlay {
     display: none;
   }
+}
+
+/* Animations switched off on the homepage (components/MotionSetting.astro).
+   Everything jumps straight to where it would have ended up. */
+html[data-motion='off'] {
+  scroll-behavior: auto !important;
+}
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='off'] #ink-overlay {
+  display: none;
 }

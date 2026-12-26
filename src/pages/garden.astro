@@ -117,7 +117,7 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       </div>
 
       <!-- ── Closing note ───────────────────────────────────────────────── -->
-      <div class="mt-16 max-w-prose mx-auto text-center scroll-reveal">
+      <div class="garden-closing mt-16 max-w-prose mx-auto text-center scroll-reveal">
         <div aria-hidden="true" style="display:flex;justify-content:center;margin-bottom:1rem;">
           <svg width="200" height="32" viewBox="0 0 200 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M8 16 Q50 14 100 16 Q150 18 192 16" stroke="#75560D" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.5"/>
@@ -141,29 +141,92 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
 
 <script>
   // ── Expand / collapse ─────────────────────────────────────────────────────
-  document.querySelectorAll<HTMLElement>('.dispatch-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const wrapper = btn.closest<HTMLElement>('.garden-note-wrapper');
-      if (!wrapper) return;
-      wrapper.classList.add('is-expanded');
-      btn.setAttribute('aria-expanded', 'true');
-      const expanded = wrapper.querySelector<HTMLElement>('.garden-expanded');
-      if (expanded) expanded.setAttribute('aria-hidden', 'false');
-      // the button that had focus just disappeared, so move focus along
-      wrapper.querySelector<HTMLElement>('.see-full-dispatch')?.focus({ preventScroll: true });
-    });
-  });
+  // The layout changes in one step; what moves is only clip-path (the torn edge
+  // rolls down the page), opacity, and translate on whatever sits below.
+  const wrappers = [...document.querySelectorAll<HTMLElement>('.garden-note-wrapper')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new Map<HTMLElement, { anims: Animation[]; open: boolean }>();
 
-  document.querySelectorAll<HTMLElement>('.close-dispatch-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+  wrappers.forEach((w) =>
+    w.addEventListener('animationend', (e) => {
+      if (e.animationName === 'note-pin') w.classList.remove('is-pinning');
+    })
+  );
+
+  function settle(wrapper: HTMLElement, open: boolean) {
+    const hadFocus = wrapper.contains(document.activeElement) || document.activeElement === document.body;
+    wrapper.classList.toggle('is-expanded', open);
+    // the focused control may have just disappeared, so hand focus to its partner
+    if (hadFocus) {
+      wrapper
+        .querySelector<HTMLElement>(open ? '.see-full-dispatch' : '.dispatch-btn')
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  function toggle(wrapper: HTMLElement, open: boolean, animate: boolean) {
+    wrapper.classList.toggle('is-open', open);
+    wrapper.querySelector('.dispatch-btn')?.setAttribute('aria-expanded', String(open));
+
+    // changed their mind halfway: turn around from wherever it is
+    const current = running.get(wrapper);
+    if (current) {
+      if (current.open !== open) {
+        current.open = open;
+        current.anims.forEach((a) => a.reverse());
+      }
+      return;
+    }
+
+    const card = wrapper.querySelector<HTMLElement>('.garden-note');
+    const summary = wrapper.querySelector<HTMLElement>('.garden-expanded');
+    if (!card || !summary || !animate || calm.matches) return settle(wrapper, open);
+
+    const movers = [
+      ...wrappers.filter((w) => w !== wrapper),
+      ...document.querySelectorAll<HTMLElement>('.garden-closing, footer'),
+    ];
+    const measure = () => ({ height: card.offsetHeight, tops: movers.map((m) => m.offsetTop) });
+    wrapper.classList.remove('is-expanded');
+    const shut = measure();
+    wrapper.classList.add('is-expanded'); // stays on until the animation ends
+    const full = measure();
+
+    const edge = card.style.clipPath;
+    const hidden = full.height - shut.height;
+    const rolledUp = edge.replace(/100% - ([\d.]+)px/g, (_, y) => `100% - ${Number(y) + hidden}px`);
+
+    const timing: KeyframeAnimationOptions = {
+      duration: open ? 320 : 200,
+      easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      fill: 'both',
+    };
+    const play = (el: HTMLElement, closed: Keyframe, opened: Keyframe) =>
+      el.animate(open ? [closed, opened] : [opened, closed], timing);
+
+    const anims = [
+      play(card, { clipPath: rolledUp }, { clipPath: edge }),
+      play(summary, { opacity: 0 }, { opacity: 1 }),
+      ...movers.flatMap((m, i) => {
+        const shift = full.tops[i] - shut.tops[i];
+        return shift ? [play(m, { translate: `0 ${-shift}px` }, { translate: '0 0' })] : [];
+      }),
+    ];
+    const run = { anims, open };
+    running.set(wrapper, run);
+
+    Promise.allSettled(anims.map((a) => a.finished)).then(() => {
+      running.delete(wrapper);
+      settle(wrapper, run.open);
+      anims.forEach((a) => a.cancel());
+    });
+  }
+
+  // detail is 0 when the "click" came from the keyboard: no animation then
+  document.querySelectorAll<HTMLElement>('.dispatch-btn, .close-dispatch-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
       const wrapper = btn.closest<HTMLElement>('.garden-note-wrapper');
-      if (!wrapper) return;
-      wrapper.classList.remove('is-expanded');
-      const dispatchBtn = wrapper.querySelector<HTMLElement>('.dispatch-btn');
-      if (dispatchBtn) dispatchBtn.setAttribute('aria-expanded', 'false');
-      const expanded = wrapper.querySelector<HTMLElement>('.garden-expanded');
-      if (expanded) expanded.setAttribute('aria-hidden', 'true');
-      dispatchBtn?.focus({ preventScroll: true });
+      if (wrapper) toggle(wrapper, btn.matches('.dispatch-btn'), e.detail > 0);
     });
   });
 
@@ -177,7 +240,7 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       const cardTags = (card.dataset.tags || '').split(',');
       const visible = !tag || cardTags.includes(tag);
 
-      card.classList.remove('is-appearing', 'is-filtered-out');
+      card.classList.remove('is-pinning', 'is-appearing', 'is-filtered-out');
       card.inert = !visible;
 
       if (visible) {

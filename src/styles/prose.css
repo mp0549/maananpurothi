@@ -33,7 +33,7 @@
 }
 
 .prose-link:focus-visible {
-  outline: 1px dotted var(--color-gold);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .prose-term:focus-visible {
-  outline: 1px dotted var(--color-gold);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -61,7 +61,7 @@
   position: absolute;
   bottom: calc(100% + 0.5rem);
   left: 50%;
-  transform: translateX(-50%) translateY(3px);
+  transform: translateX(calc(-50% + var(--tip-shift, 0px))) translateY(3px);
   z-index: 30;
   width: max-content;
   max-width: min(20rem, 70vw);
@@ -70,7 +70,7 @@
   border: 1px solid var(--color-gold-pale);
   box-shadow: 2px 4px 14px rgba(28, 18, 8, 0.18);
   color: var(--color-ink-muted);
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   font-style: normal;
   line-height: 1.45;
   text-align: left;
@@ -88,7 +88,7 @@
   content: '';
   position: absolute;
   top: 100%;
-  left: 50%;
+  left: calc(50% - var(--tip-shift, 0px));
   margin-left: -5px;
   border: 5px solid transparent;
   border-top-color: var(--color-gold-pale);
@@ -99,7 +99,7 @@
 .prose-term:focus-visible .prose-tip {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(calc(-50% + var(--tip-shift, 0px))) translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -109,12 +109,12 @@
   }
 
   .prose-tip {
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--tip-shift, 0px)));
   }
 
   .prose-term:hover .prose-tip,
   .prose-term:focus .prose-tip,
   .prose-term:focus-visible .prose-tip {
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--tip-shift, 0px)));
   }
 }

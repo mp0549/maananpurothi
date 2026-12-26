@@ -16,7 +16,13 @@ import CursorFootprints from '@/components/marauder/CursorFootprints.astro';
 import PlainArchives from '@/components/marauder/PlainArchives.astro';
 ---
 
+<Layout
+  title="The Archives"
+  description="Personal website- A record of work and thought"
+  variant="map"
+>
 <!-- Simple-first: always open on the hero. Unlock scroll before first paint
+     (inside Layout: the script needs <body> to exist)
      (the map variant body starts locked). Record the hero as the current "hub"
      so interior pages' back-link points here ("Back to the Menu"). -->
 <script is:inline>
@@ -32,11 +38,6 @@ import PlainArchives from '@/components/marauder/PlainArchives.astro';
   })();
 </script>
 
-<Layout
-  title="The Archives"
-  description="Personal website- A record of work and thought"
-  variant="map"
->
   <PlainArchives />
 
   <!-- Footprints trail the cursor on the hero too (fixed overlay). -->

@@ -10,10 +10,10 @@ import '@/styles/pages/garden.css';
 
 function tagColor(tag: string): string {
   if (tag === 'Thinking') return '#6B1515';
-  if (tag === 'Writing')  return '#8B6914';
+  if (tag === 'Writing')  return '#75560D';
   if (tag === 'AI')       return '#2C4A2C';
   if (tag === 'Craft')    return '#3C2A1A';
-  if (tag === 'Reading')  return '#8B6914';
+  if (tag === 'Reading')  return '#75560D';
   if (tag === 'Cooking')  return '#6B1515';
   if (tag === 'Outdoors') return '#2C4A2C';
   if (['Theory', 'Systems'].includes(tag)) return '#5a4a38';
@@ -68,32 +68,32 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       aria-hidden="true"
     ></div>
 
-    <div class="relative z-10 max-w-wide mx-auto px-6 md:px-12 py-14">
+    <div class="garden-layout">
+     <div class="garden-aside">
 
       <!-- ── Header ──────────────────────────────────────────────────────── -->
-      <div class="max-w-prose mb-6 scroll-reveal">
-        <p class="section-label text-xs mb-2">The Herbarium</p>
-        <p class="font-fell italic text-ink" style="font-size: 1.1rem; line-height: 1.6;">
+      <div class="mb-6">
+        <p class="page-lede">
           This is where I think out loud. Nothing here is finished.
           Some ideas are nearly ripe; others are seeds planted to see what grows.
         </p>
       </div>
 
       <!-- Botanical stem divider -->
-      <div class="botanical-header-divider scroll-reveal" aria-hidden="true">
+      <div class="botanical-header-divider" aria-hidden="true">
         <svg width="200" height="32" viewBox="0 0 200 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8 16 Q50 14 100 16 Q150 18 192 16" stroke="#8B6914" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-          <path d="M45 16 Q43 11 39 8 M45 16 Q48 10 51 7" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round"/>
-          <path d="M72 15 Q70 10 66 7 M72 15 Q75 9 78 6" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round"/>
-          <path d="M100 16 Q98 10 94 7 M100 16 Q103 10 106 7" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round"/>
-          <path d="M128 17 Q126 12 122 9 M128 17 Q131 11 134 8" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round"/>
-          <path d="M155 16 Q153 11 149 8 M155 16 Q158 10 161 7" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M8 16 Q50 14 100 16 Q150 18 192 16" stroke="#75560D" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <path d="M45 16 Q43 11 39 8 M45 16 Q48 10 51 7" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M72 15 Q70 10 66 7 M72 15 Q75 9 78 6" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M100 16 Q98 10 94 7 M100 16 Q103 10 106 7" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M128 17 Q126 12 122 9 M128 17 Q131 11 134 8" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <path d="M155 16 Q153 11 149 8 M155 16 Q158 10 161 7" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round"/>
         </svg>
       </div>
 
       <!-- ── Tag filter bar (only when a tag is shared by 2+ notes) ─────── -->
       {filterTags.length > 0 && (
-        <div class="garden-filter-bar scroll-reveal" role="group" aria-label="Filter notes by category">
+        <div class="garden-filter-bar" role="group" aria-label="Filter notes by category">
           {filterTags.map((tag) => (
             <button
               class="specimen-stamp filter-stamp"
@@ -106,6 +106,9 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
         </div>
       )}
 
+     </div>
+
+     <div>
       <!-- ── Notes board ─────────────────────────────────────────────────── -->
       <div class="garden-grid">
         {notes.map((note, i) => (
@@ -114,21 +117,22 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       </div>
 
       <!-- ── Closing note ───────────────────────────────────────────────── -->
-      <div class="mt-20 max-w-prose mx-auto text-center scroll-reveal">
+      <div class="mt-16 max-w-prose mx-auto text-center scroll-reveal">
         <div aria-hidden="true" style="display:flex;justify-content:center;margin-bottom:1rem;">
           <svg width="200" height="32" viewBox="0 0 200 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 16 Q50 14 100 16 Q150 18 192 16" stroke="#8B6914" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.5"/>
-            <path d="M45 16 Q43 11 39 8 M45 16 Q48 10 51 7" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5"/>
-            <path d="M100 16 Q98 10 94 7 M100 16 Q103 10 106 7" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5"/>
-            <path d="M155 16 Q153 11 149 8 M155 16 Q158 10 161 7" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5"/>
+            <path d="M8 16 Q50 14 100 16 Q150 18 192 16" stroke="#75560D" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.5"/>
+            <path d="M45 16 Q43 11 39 8 M45 16 Q48 10 51 7" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5"/>
+            <path d="M100 16 Q98 10 94 7 M100 16 Q103 10 106 7" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5"/>
+            <path d="M155 16 Q153 11 149 8 M155 16 Q158 10 161 7" stroke="#75560D" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.5"/>
           </svg>
         </div>
-        <p class="font-fell italic text-ink-muted mt-2" style="font-size: 1rem; line-height: 1.7;">
-          "The garden is not a collection of finished thoughts.
-          It is the terrain where thinking happens — messy, seasonal, and alive."
+        <p class="font-fell italic text-ink-muted mt-2" style="font-size: 1.15rem; line-height: 1.6;">
+          &ldquo;The garden is not a collection of finished thoughts.
+          It is the terrain where thinking happens — messy, seasonal, and alive.&rdquo;
         </p>
-        <p class="section-label text-xs mt-3">— A Preface</p>
+        <p class="font-body text-ink-muted mt-1">— A Preface</p>
       </div>
+     </div>
 
     </div>
   </div>
@@ -145,6 +149,8 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       btn.setAttribute('aria-expanded', 'true');
       const expanded = wrapper.querySelector<HTMLElement>('.garden-expanded');
       if (expanded) expanded.setAttribute('aria-hidden', 'false');
+      // the button that had focus just disappeared, so move focus along
+      wrapper.querySelector<HTMLElement>('.see-full-dispatch')?.focus({ preventScroll: true });
     });
   });
 
@@ -157,6 +163,7 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       if (dispatchBtn) dispatchBtn.setAttribute('aria-expanded', 'false');
       const expanded = wrapper.querySelector<HTMLElement>('.garden-expanded');
       if (expanded) expanded.setAttribute('aria-hidden', 'true');
+      dispatchBtn?.focus({ preventScroll: true });
     });
   });
 
@@ -171,6 +178,7 @@ const botanicalTileStyle = "background-image: url(\"data:image/svg+xml,%3Csvg xm
       const visible = !tag || cardTags.includes(tag);
 
       card.classList.remove('is-appearing', 'is-filtered-out');
+      card.inert = !visible;
 
       if (visible) {
         const delay = i * 45;

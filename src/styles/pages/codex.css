@@ -1,25 +1,389 @@
-/* ── codex.css — The Codex page styles ──────────────────────────────────── */
+/* ── codex.css — The Library page styles ─────────────────────────────────── */
 
-/* ── Folder tabs (filter bar) ────────────────────────────────────────────── */
-
-.folder-tab {
-  font-family: 'Cinzel', serif;
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--color-gold-pale);
-  border-bottom: none;
-  background: var(--color-parchment-aged);
-  color: var(--color-ink-muted);
-  cursor: pointer;
+.codex-room {
   position: relative;
-  top: 1px;
-  transition: background 0.2s ease, color 0.2s ease;
+  isolation: isolate;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5vw, 4rem) 1.5rem 5rem;
 }
 
-.folder-tab.active,
+.codex-intro {
+  max-width: 46ch;
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.4rem);
+  line-height: 1.5;
+}
+
+/* ── Folder tabs ─────────────────────────────────────────────────────────── */
+
+.folder-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 2.25rem 0 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 var(--color-gold-pale);
+}
+
+.folder-tab {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted);
+  background: var(--color-parchment-aged);
+  border: 1px solid var(--color-gold-pale);
+  border-radius: 6px 6px 0 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
 .folder-tab:hover {
+  color: var(--color-ink);
+}
+
+.folder-tab[aria-pressed='true'] {
+  color: var(--color-ink);
+  font-weight: 600;
   background: var(--color-parchment-light);
+  border-bottom-color: var(--color-parchment-light);
+}
+
+.folder-tab:focus-visible {
+  outline-offset: -4px; /* the scrolling row would clip an outer ring */
+}
+
+.folder-count {
+  margin-left: 0.2rem;
+  font-family: 'Crimson Text', serif;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Project cards ───────────────────────────────────────────────────────── */
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.75rem;
+}
+
+.entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 220ms var(--ease-entrance), box-shadow 220ms var(--ease-entrance);
+}
+
+.entry[hidden] {
+  display: none;
+}
+
+.entry-date {
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.entry-title {
+  margin-top: 0.3rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.entry-desc {
+  flex: 1;
+  margin: 0.75rem 0 1rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.entry-tags {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.entry-open {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--color-gold);
+}
+
+/* the whole card is the button */
+.entry-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.entry-open:focus-visible {
+  outline: none;
+}
+
+.entry:has(.entry-open:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.entry-arrow {
+  display: inline-block;
+  transition: transform 220ms var(--ease-entrance);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .entry:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px -10px rgba(28, 18, 8, 0.4);
+  }
+
+  .entry:hover .entry-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.entry:active {
+  transform: scale(0.99);
+}
+
+/* ── Work history ────────────────────────────────────────────────────────── */
+
+.history-grid {
+  display: grid;
+  gap: 3.5rem;
+  margin-top: clamp(4rem, 8vw, 6rem);
+}
+
+.history-title {
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+  font-weight: 600;
+}
+
+.job {
+  display: grid;
+  gap: 0.25rem 2rem;
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--color-gold-pale);
+}
+
+.job-period {
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.job-role {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.job-org {
+  margin-top: 0.2rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: var(--color-gold);
+}
+
+.job-points {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.job-points li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+.job-points li::before {
+  content: '❧';
+  position: absolute;
+  left: 0;
+  font-size: 0.8em;
+  line-height: 1.9;
+  color: var(--color-gold);
+}
+
+@media (min-width: 40rem) {
+  .job {
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+  }
+}
+
+/* ── Note to the reader ──────────────────────────────────────────────────── */
+
+.reader-note {
+  align-self: start;
+  padding: 1.75rem 1.5rem;
+  background: var(--color-parchment-aged);
+  border: 1px solid var(--color-gold-pale);
+}
+
+.reader-note h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.reader-note p {
+  margin: 0.6rem 0 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.reader-note a {
+  display: block;
+  padding: 0.65rem 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border-top: 1px solid var(--color-gold-pale);
+}
+
+@media (min-width: 64rem) {
+  .history-grid {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 5rem;
+  }
+
+  .reader-note {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+/* ── Entry dialog ────────────────────────────────────────────────────────── */
+
+.entry-dialog {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: min(48rem, calc(100dvh - 3rem));
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--color-ink);
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-gold);
+  box-shadow: 0 24px 64px rgba(28, 18, 8, 0.5);
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  /* exit: quicker than the entrance below */
+  transition: opacity 150ms ease, transform 150ms ease,
+    overlay 150ms allow-discrete, display 150ms allow-discrete;
+}
+
+.entry-dialog::backdrop {
+  background: rgba(20, 13, 5, 0.7);
+  opacity: 0;
+  transition: opacity 150ms ease, overlay 150ms allow-discrete, display 150ms allow-discrete;
+}
+
+.entry-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 260ms;
+  transition-timing-function: var(--ease-entrance);
+}
+
+.entry-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .entry-dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  .entry-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+html:has(.entry-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.dialog-body {
+  padding: clamp(1.5rem, 5vw, 3rem);
+}
+
+.dialog-close {
+  position: sticky;
+  top: 0.75rem;
+  float: right;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.75rem -0.75rem 0 1rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--color-ink-muted);
+  background: var(--color-parchment-light);
+  border-radius: 50%;
+}
+
+.dialog-close:hover {
+  color: var(--color-ink);
+  background: var(--color-parchment-aged);
+}
+
+.dialog-title {
+  margin-top: 0.3rem;
+  font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2rem);
+  font-weight: 600;
+}
+
+.dialog-detail {
+  margin: 1.25rem 0 1.5rem;
+  font-size: 1.15rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.dialog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.dialog-links:empty {
+  display: none;
+}
+
+.dialog-links a {
+  padding: 0.6rem 1rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid var(--color-gold);
+  transition: background-color 150ms ease;
+}
+
+.dialog-links a:hover {
+  background: var(--color-parchment-aged);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry,
+  .entry-arrow {
+    transition: none;
+  }
+
+  .entry-dialog {
+    transform: none;
+  }
 }

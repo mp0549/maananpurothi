@@ -25,22 +25,21 @@ const sections: { heading: string; updated?: string; items: Item[] }[] = nowData
   variant="interior"
   pageTitle="The Workshop"
 >
-  <div class="max-w-prose mx-auto px-6 py-14 space-y-10">
+  <div class="now-page">
 
-    <!-- Intro -->
-    <div class="scroll-reveal">
-      <p class="section-label text-xs mb-2">The Observatory</p>
-      <p class="font-fell italic text-ink" style="font-size: 1.1rem; line-height: 1.6;">
-        {intro}
-      </p>
-      <span class="heading-rule max-w-[6rem] mt-4"></span>
-    </div>
+    <!-- Intro: the date sits up here, since freshness is the point of the page -->
+    <header>
+      <p class="page-lede">{intro}</p>
+      <p class="now-stamp">Last updated {lastUpdated}</p>
+    </header>
 
     <!-- Sections -->
     {sections.map((section) => (
-      <section class="scroll-reveal">
-        <h2 class:list={['section-label text-xs', section.updated ? 'mb-1' : 'mb-5']}>{section.heading}</h2>
-        {section.updated && <p class="now-updated">{section.updated}</p>}
+      <section class="now-section">
+        <div class="now-heading">
+          <h2>{section.heading}</h2>
+          {section.updated && <p class="now-updated">{section.updated}</p>}
+        </div>
         <ul class="now-list">
           {section.items.map((item) => (
             <li>
@@ -62,20 +61,60 @@ const sections: { heading: string; updated?: string; items: Item[] }[] = nowData
     ))}
 
     <!-- Reading -->
-    <p class="now-reading scroll-reveal"><ProseText text={reading} /></p>
-
-    <!-- Closing ornament -->
-    <div class="text-center py-4 scroll-reveal">
-      <span class="ornament text-2xl" aria-hidden="true">✦</span>
-      <p class="text-ink-muted text-xs font-display tracking-widest mt-4">
-        Last Updated: {lastUpdated}
-      </p>
-    </div>
+    <p class="now-reading"><ProseText text={reading} /></p>
 
   </div>
 </Layout>
 
 <style>
+  .now-page {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) 1.5rem 5rem;
+  }
+
+  .now-stamp {
+    margin-top: 0.75rem;
+    color: var(--color-ink-muted);
+  }
+
+  .now-section {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-gold-pale);
+  }
+
+  .now-heading h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  /* headings move into the margin once there is one */
+  @media (max-width: 47.99rem) {
+    .now-heading {
+      margin-bottom: 1.25rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .now-section {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+
+    .now-heading {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+
+    .now-reading {
+      margin-left: 14.5rem;
+    }
+  }
+
   .now-list {
     list-style: none;
     padding: 0;
@@ -89,9 +128,9 @@ const sections: { heading: string; updated?: string; items: Item[] }[] = nowData
     position: relative;
     padding-left: 1.4rem;
     font-family: "Crimson Text", serif;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: #1C1208;
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: var(--color-ink);
   }
 
   .now-list li::before {
@@ -99,13 +138,13 @@ const sections: { heading: string; updated?: string; items: Item[] }[] = nowData
     position: absolute;
     left: 0;
     top: 0;
-    color: #8B6914;
+    color: var(--color-gold);
     opacity: 0.7;
   }
 
   .now-item-title {
     font-weight: 600;
-    color: #1C1208;
+    color: var(--color-ink);
   }
 
   /* Title with an update: hover, focus or tap reveals a pinned note. The note
@@ -117,7 +156,7 @@ const sections: { heading: string; updated?: string; items: Item[] }[] = nowData
     font: inherit;
     font-weight: 600;
     text-align: left;
-    text-decoration: underline dotted #8B6914;
+    text-decoration: underline dotted var(--color-gold);
     text-underline-offset: 4px;
     cursor: help;
   }
@@ -190,18 +229,20 @@ const sections: { heading: string; updated?: string; items: Item[] }[] = nowData
   }
 
   .now-updated {
-    margin: 0 0 1.25rem;
+    margin: 0;
     font-family: "Crimson Text", serif;
     font-style: italic;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.4;
-    color: #7C6A4E;
+    color: var(--color-ink-muted);
   }
 
   .now-reading {
     font-family: "Crimson Text", serif;
     font-style: italic;
-    color: #7C6A4E;
+    font-size: 1.15rem;
+    margin-top: 2.5rem;
+    color: var(--color-ink-muted);
   }
 </style>
 

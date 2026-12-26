@@ -28,7 +28,7 @@ const isMap = variant === 'map';
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,6 +37,8 @@ const isMap = variant === 'map';
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&amp;family=Cinzel+Decorative:wght@400;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&amp;family=IM+Fell+English:ital@0;1&amp;display=swap" />
+    <meta name="theme-color" content={isMap ? '#F5ECD7' : '#3A2716'} />
     <title>{title}</title>
     <script defer src="/_vercel/insights/script.js"></script>
 
@@ -54,9 +56,11 @@ const isMap = variant === 'map';
     class={isMap ? 'h-screen overflow-hidden' : 'min-h-screen flex flex-col'}
     data-variant={variant}
   >
+    {!isMap && <a href="#main" class="skip-link">Skip to content</a>}
     {!isMap && <InteriorNav pageTitle={pageTitle ?? ''} />}
 
-    <main class={isMap ? '' : 'flex-1 pt-16'}>
+    <!-- overflow-x-clip: closed tooltips near the right edge must not widen the page -->
+    <main id="main" tabindex="-1" class={isMap ? 'outline-none' : 'flex-1 pt-16 overflow-x-clip outline-none'}>
       <slot />
     </main>
 
@@ -78,6 +82,23 @@ const isMap = variant === 'map';
       document.querySelectorAll('.scroll-reveal').forEach((el) => {
         observer.observe(el);
       });
+    </script>
+
+    <!-- Glossary tooltips are centred on their term; nudge any that would run
+         off the side of the screen (the CSS reads --tip-shift). -->
+    <script>
+      const placeTip = (e: Event) => {
+        const term = e.target instanceof Element && e.target.closest('.prose-term, .hero-term');
+        const tip = term && term.querySelector<HTMLElement>('.prose-tip, .hero-term-tip');
+        if (!term || !tip) return;
+        const { left, width } = term.getBoundingClientRect();
+        const centre = left + width / 2;
+        const half = tip.offsetWidth / 2 + 12;
+        const max = document.documentElement.clientWidth - half;
+        tip.style.setProperty('--tip-shift', `${Math.max(half, Math.min(centre, max)) - centre}px`);
+      };
+      document.addEventListener('pointerover', placeTip);
+      document.addEventListener('focusin', placeTip);
     </script>
 
     <!-- ── Ink bleed transition overlay ───────────────────────────────────── -->

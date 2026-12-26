@@ -3,8 +3,8 @@
    Tailwind base + custom properties + utility classes used across all pages
 ───────────────────────────────────────────────────────────────────────────── */
 
-/* ── Google Fonts — must be before @tailwind directives ──────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=IM+Fell+English:ital@0;1&display=swap');
+/* Google Fonts are loaded with a <link> in Layout.astro (and greenhouse/edit),
+   so the browser finds them without waiting for this file. */
 
 /* ── Self-hosted handwritten display face — used ONLY for marginalia /
    hand-annotation accents (never body or headings). "Before Rainbow" by its
@@ -27,8 +27,8 @@
   --color-parchment-light: #FAF4E6;
   --color-parchment-aged:  #EAD9B8;
   --color-ink:             #1C1208;
-  --color-ink-muted:       #7C6A4E;
-  --color-gold:            #8B6914;
+  --color-ink-muted:       #635237; /* 6.4:1 on parchment */
+  --color-gold:            #75560D; /* 5.8:1 on parchment */
   --color-gold-light:      #B8922E;
   --color-gold-pale:       #C4A96A;
 
@@ -54,8 +54,10 @@
     box-sizing: border-box;
   }
 
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -73,8 +75,27 @@
     @apply text-gold transition-colors duration-200;
   }
 
+  /* darkens on hover: gold-light is only 2.5:1 on parchment */
   a:hover {
-    @apply text-gold-light;
+    @apply text-ink;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  /* one keyboard ring everywhere; :where() keeps it overridable */
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  :where(a, button) {
+    touch-action: manipulation;
   }
 
   /* themed text selection — stays in-world instead of the OS blue */
@@ -97,6 +118,26 @@
   /* ── Section label — map-region style header ────────────────────────────── */
   .section-label {
     @apply font-display uppercase tracking-[0.25em] text-sm text-gold;
+  }
+
+  /* ── Page lede — the opening line of every interior page ────────────────── */
+  .page-lede {
+    @apply font-fell italic text-ink;
+    max-width: 34ch;
+    font-size: clamp(1.45rem, 1.1rem + 1.3vw, 2rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* Keyboard-only shortcut past the header */
+  .skip-link {
+    @apply font-display text-sm fixed left-4 top-4 px-4 py-2 bg-parchment-light text-ink;
+    z-index: 60;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
   }
 
   /* ── Section heading ────────────────────────────────────────────────────── */
@@ -122,12 +163,6 @@
   .parchment-card {
     @apply bg-parchment-light rounded-sm shadow-paper;
     border: 1px solid var(--color-gold-pale);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .parchment-card:hover {
-    @apply shadow-paper-hover;
-    transform: translateY(-3px) rotate(0.2deg);
   }
 
   /* ── Tag / domain pill ───────────────────────────────────────────────────── */
@@ -150,10 +185,10 @@
   .specimen-stamp {
     display: inline-block;
     font-family: 'Cinzel', serif;
-    font-size: 0.5rem;
-    letter-spacing: 0.15em;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 2px 8px;
+    padding: 3px 12px;
     border: 1px solid currentColor;
     border-radius: 45% 55% 50% 50% / 45% 45% 55% 55%;
     line-height: 1.6;
@@ -222,18 +257,31 @@
   /* ── Scroll-reveal: hidden initial state (JS will add .revealed) ─────────── */
   .scroll-reveal {
     opacity: 0;
-    transform: translateY(20px);
-    filter: blur(4px) saturate(0.5);
+    transform: translateY(12px);
     transition:
-      opacity 0.8s ease,
-      transform 0.8s ease,
-      filter 0.8s ease;
+      opacity 0.5s var(--ease-entrance),
+      transform 0.5s var(--ease-entrance);
   }
 
   .scroll-reveal.revealed {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0) saturate(1);
+    transform: none;
+  }
+
+  /* never leave content hidden without JS, and don't slide it for people
+     who asked for less motion */
+  @media (scripting: none) {
+    .scroll-reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-reveal {
+      transform: none;
+      transition-duration: 0.2s;
+    }
   }
 }
 
@@ -484,65 +532,7 @@
   text-transform: none;
 }
 
-/* ── Folder tabs (codex filter) ───────────────────────────────────────────── */
-
-.folder-tab {
-  font-family: 'Cinzel', serif;
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--color-gold-pale);
-  border-bottom: none;
-  background: var(--color-parchment-aged);
-  color: var(--color-ink-muted);
-  cursor: pointer;
-  position: relative;
-  top: 1px;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.folder-tab.active,
-.folder-tab:hover {
-  background: var(--color-parchment-light);
-  color: var(--color-gold);
-}
-
 /* ── Garden notes — herbarium redesign (styles live in garden.astro) ─────── */
-
-/* ── About page — pinned notes with tape ─────────────────────────────────── */
-
-.pinned-note {
-  position: relative;
-  background: var(--color-parchment-light);
-  border: 1px solid var(--color-gold-pale);
-  padding: 1.5rem;
-  box-shadow: 2px 4px 12px rgba(28, 18, 8, 0.1);
-}
-
-.pinned-note::before {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 1.5rem;
-  width: 40px;
-  height: 10px;
-  background: rgba(196, 169, 106, 0.3);
-  border: 1px solid rgba(196, 169, 106, 0.45);
-  border-radius: 1px;
-}
-
-/* ── Portrait frame ───────────────────────────────────────────────────────── */
-
-.portrait-frame {
-  border: 2px solid var(--color-gold);
-  box-shadow:
-    inset 0 0 0 4px var(--color-parchment-light),
-    inset 0 0 0 6px var(--color-gold-pale),
-    4px 4px 24px rgba(28, 18, 8, 0.22);
-  padding: 6px;
-  background: var(--color-parchment-aged);
-}
 
 /* ── Ink Bleed Page Transition ────────────────────────────────────────────── */
 

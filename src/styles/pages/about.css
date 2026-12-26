@@ -1,52 +1,258 @@
 /* ── about.css — Biographical Notes page styles ─────────────────────────── */
 
-/* ── Pinned note cards (with tape decoration) ────────────────────────────── */
+.about-room {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(2.5rem, 6vw, 5rem) 1.5rem 5rem;
+}
+
+.about-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/textures/parchment_texture1.jpg') 0 0 / 420px 420px;
+  mix-blend-mode: multiply;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.about-grid {
+  display: grid;
+  gap: 3rem;
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 56rem) {
+  .about-grid {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: clamp(3rem, 7vw, 6rem);
+  }
+
+  .about-aside {
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+  }
+}
+
+/* ── Bookplate ───────────────────────────────────────────────────────────── */
+
+.bookplate {
+  padding: 1.4rem 1rem 1.25rem;
+  text-align: center;
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-gold);
+  /* engraved double rule */
+  outline: 1px solid var(--color-gold-pale);
+  outline-offset: -7px;
+  box-shadow: 0 10px 28px -12px rgba(28, 18, 8, 0.4);
+}
+
+.bookplate p {
+  margin: 0;
+}
+
+.bookplate-motto {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  color: var(--color-wax);
+}
+
+.bookplate-art {
+  width: 100%;
+  height: 11rem;
+  margin: 0.75rem 0;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: sepia(0.5);
+  opacity: 0.85;
+}
+
+.bookplate-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.bookplate-roles,
+.bookplate-place {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.bookplate-place {
+  font-style: italic;
+}
+
+/* phones: the plate lies on its side so the writing starts sooner */
+@media (max-width: 55.99rem) {
+  .bookplate {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    column-gap: 1rem;
+    align-content: center;
+    padding: 1.1rem 1.25rem;
+    text-align: left;
+  }
+
+  .bookplate-art {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: center;
+    height: 6.5rem;
+    margin: 0;
+  }
+
+  .bookplate p {
+    grid-column: 2;
+  }
+
+  .about-index {
+    display: none;
+  }
+}
+
+/* ── On this page ────────────────────────────────────────────────────────── */
+
+.about-index {
+  margin-top: 1.75rem;
+}
+
+.about-index a {
+  display: block;
+  padding: 0.3rem 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.about-index a:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-underline-offset: 4px;
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────────── */
+
+.about-sheet {
+  max-width: 40rem;
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+
+.about-section {
+  scroll-margin-top: 6rem;
+}
+
+.about-section + .about-section {
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+}
+
+.about-section h2 {
+  margin-bottom: 1.1rem;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.9rem);
+  font-weight: 600;
+}
+
+.about-section > p + p {
+  margin-top: 1.1rem;
+}
+
+/* the opening statement is set larger than everything after it */
+.about-opening > p:first-of-type {
+  font-family: 'IM Fell English', serif;
+  font-size: clamp(1.4rem, 1.15rem + 1vw, 1.75rem);
+  line-height: 1.4;
+}
+
+.convictions {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.convictions strong {
+  font-weight: 600;
+}
+
+.questions {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.question h3 {
+  margin-bottom: 0.35rem;
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  line-height: 1.35;
+}
+
+.about-quote {
+  margin: 3rem 0 0;
+  text-align: center;
+}
+
+.about-quote blockquote {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: clamp(1.45rem, 1.1rem + 1.4vw, 1.9rem);
+  line-height: 1.35;
+  color: var(--color-wax);
+  text-wrap: balance;
+}
+
+.about-quote figcaption {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  color: var(--color-ink-muted);
+}
+
+/* ── Marginalia: a scrap taped to the page ───────────────────────────────── */
 
 .pinned-note {
   position: relative;
+  padding: 2rem clamp(1.25rem, 4vw, 2.25rem);
   background: var(--color-parchment-light);
   border: 1px solid var(--color-gold-pale);
-  padding: 1.5rem;
-  box-shadow: 2px 4px 12px rgba(28, 18, 8, 0.1);
+  box-shadow: 0 10px 28px -12px rgba(28, 18, 8, 0.35);
 }
 
 .pinned-note::before {
   content: '';
   position: absolute;
-  top: -6px;
-  left: 1.5rem;
-  width: 40px;
-  height: 10px;
-  background: rgba(196, 169, 106, 0.3);
-  border: 1px solid rgba(196, 169, 106, 0.45);
-  border-radius: 1px;
+  top: -0.8rem;
+  left: 50%;
+  width: 6rem;
+  height: 1.5rem;
+  margin-left: -3rem;
+  background: rgba(196, 169, 106, 0.5);
+  transform: rotate(-2deg);
 }
 
-/* ── Margin notes (Marginalia section) ───────────────────────────────────────
-   Short handwritten asides under the last note. Each is dashed off next to a
-   gold em-dash rather than a bullet, so they read as scribbles in the margin
-   and not as another list of claims. */
-
+/* Short handwritten asides, dashed off rather than bulleted. */
 .margin-notes {
-  margin-top: 1.1rem;
-  padding-top: 0.9rem;
-  border-top: 1px dashed var(--color-gold-pale);
-  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--color-gold-pale);
 }
 
 .margin-notes li {
   position: relative;
-  padding-left: 1.35rem;
+  padding-left: 1.5rem;
   font-family: var(--font-hand);
-  font-size: 1.02rem;
-  line-height: 1.5;
+  font-size: 1.5rem;
+  line-height: 1.35;
   color: var(--color-ink-muted);
-  /* The hand font sits small and upright; a touch of tilt and letter-spacing
-     keeps it from looking like a font choice and more like handwriting. */
-  letter-spacing: 0.01em;
   transform: rotate(-0.4deg);
   transform-origin: left center;
 }
@@ -61,16 +267,4 @@
 /* Slight variation so the lines don't stack too evenly. */
 .margin-notes li:nth-child(even) {
   transform: rotate(0.3deg);
-}
-
-/* ── Portrait frame ───────────────────────────────────────────────────────── */
-
-.portrait-frame {
-  border: 2px solid var(--color-gold);
-  box-shadow:
-    inset 0 0 0 4px var(--color-parchment-light),
-    inset 0 0 0 6px var(--color-gold-pale),
-    4px 4px 24px rgba(28, 18, 8, 0.22);
-  padding: 6px;
-  background: var(--color-parchment-aged);
 }

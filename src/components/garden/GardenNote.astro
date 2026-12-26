@@ -28,10 +28,10 @@ const { note, index } = Astro.props;
 
 function tagColor(tag: string): string {
   if (tag === 'Thinking') return '#6B1515';
-  if (tag === 'Writing')  return '#8B6914';
+  if (tag === 'Writing')  return '#75560D';
   if (tag === 'AI')       return '#2C4A2C';
   if (tag === 'Craft')    return '#3C2A1A';
-  if (tag === 'Reading')  return '#8B6914';
+  if (tag === 'Reading')  return '#75560D';
   if (tag === 'Cooking')  return '#6B1515';
   if (tag === 'Outdoors') return '#2C4A2C';
   if (['Theory', 'Systems'].includes(tag)) return '#5a4a38';
@@ -61,7 +61,9 @@ const summaryParagraphs = (note.summary ?? '')
   .map((p) => p.trim())
   .filter(Boolean);
 
-const clipPath = clipPaths[index % 6];
+// Teeth are measured in px from the bottom edge, so a long (or expanded) card
+// tears exactly like a short one instead of stretching.
+const clipPath = clipPaths[index % 6].replace(/ (9[3-9])%/g, (_, y) => ` calc(100% - ${(100 - Number(y)) * 2.5}px)`);
 const showBotanical = index % 2 === 1;
 const botanicalSVG = botanicalSVGs[Math.floor(index / 2) % 3];
 ---
@@ -95,34 +97,29 @@ const botanicalSVG = botanicalSVGs[Math.floor(index / 2) % 3];
       ))}
     </div>
 
-    <!-- READ DISPATCH button — expands the summary inline -->
-    <button class="dispatch-btn" type="button" aria-expanded="false">
-      READ DISPATCH &rarr;
-    </button>
+    <!-- With a summary: expand it inline first. Without one: straight to the note. -->
+    {summaryParagraphs.length > 0 ? (
+      <>
+        <button class="dispatch-btn" type="button" aria-expanded="false" aria-label={`Read dispatch: ${note.title}`}>
+          Read dispatch &rarr;
+        </button>
 
-    <!-- Expanded content (hidden by default) -->
-    <div class="garden-expanded" aria-hidden="true">
+        <div class="garden-expanded" aria-hidden="true">
+          <div class="garden-expanded-inner">
+            {summaryParagraphs.map((p) => (
+              <p class="garden-summary-text"><ProseText text={p} /></p>
+            ))}
 
-      <!-- Small botanical divider -->
-      <div class="garden-expanded-divider" aria-hidden="true">
-        <svg width="120" height="22" viewBox="0 0 120 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M5 11 Q30 9 60 11 Q90 13 115 11" stroke="#8B6914" stroke-width="1" fill="none" stroke-linecap="round"/>
-          <path d="M32 11 Q30 7 27 5 M32 11 Q34 6 37 4" stroke="#8B6914" stroke-width="0.8" fill="none" stroke-linecap="round"/>
-          <path d="M60 11 Q58 7 55 5 M60 11 Q62 6 65 4" stroke="#8B6914" stroke-width="0.8" fill="none" stroke-linecap="round"/>
-          <path d="M88 11 Q86 7 83 5 M88 11 Q90 6 93 4" stroke="#8B6914" stroke-width="0.8" fill="none" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <p class="garden-summary-label">SUMMARY</p>
-      {summaryParagraphs.map((p) => (
-        <p class="garden-summary-text"><ProseText text={p} /></p>
-      ))}
-
-      <div class="garden-expand-actions">
-        <a href={`/garden/${note.slug}`} class="see-full-dispatch">SEE FULL DISPATCH &rarr;</a>
-        <button class="close-dispatch-btn" type="button">CLOSE &uarr;</button>
-      </div>
-    </div>
+            <div class="garden-expand-actions">
+              <a href={`/garden/${note.slug}`} class="see-full-dispatch" aria-label={`See full dispatch: ${note.title}`}>See full dispatch &rarr;</a>
+              <button class="close-dispatch-btn" type="button">Close &uarr;</button>
+            </div>
+          </div>
+        </div>
+      </>
+    ) : (
+      <a href={`/garden/${note.slug}`} class="see-full-dispatch" aria-label={`See full dispatch: ${note.title}`}>See full dispatch &rarr;</a>
+    )}
 
     <!-- Botanical marginalia on every other card -->
     {showBotanical && (

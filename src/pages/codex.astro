@@ -1,15 +1,20 @@
 ---
 /**
- * codex.astro — The Codex
- * Archive room: expedition cards styled as worn journal entries.
- * Filter tabs: All / Research / Engineering / Community
+ * codex.astro — The Library
+ * Project cards with folder-tab filters, then work history with the note to
+ * the reader beside it. Each card opens its full entry in a <dialog>.
+ * Copy lives in src/data/codex.json.
  */
 import Layout from '@/layouts/Layout.astro';
-import SectionDivider from '@/components/SectionDivider.astro';
 import codexData from '@/data/codex.json';
+import '@/styles/pages/codex.css';
 
-const entries = codexData.entries;
-const experience = codexData.experience;
+const { entries, experience } = codexData;
+
+const filters = ['Pinned', 'Research', 'Engineering', 'Community', 'All'].map((name) => ({
+  name,
+  count: name === 'All' ? entries.length : entries.filter((e) => e.categories.includes(name)).length,
+}));
 ---
 
 <Layout
@@ -18,355 +23,168 @@ const experience = codexData.experience;
   variant="interior"
   pageTitle="Library"
 >
+  <div class="codex-room">
 
-  <!-- Subtle texture -->
-  <div
-    class="fixed inset-0 pointer-events-none"
-    style="background-image: url('/textures/ricepaper2.webp'); background-size: 300px 300px; mix-blend-mode: multiply; opacity: 0.18; z-index: 0;"
-    aria-hidden="true"
-  ></div>
+    <p class="codex-intro">
+      A collection of projects, research, and professional work. Each entry represents sustained effort and learning — documented for reflection and reference.
+    </p>
 
-  <div class="relative z-10 max-w-wide mx-auto px-6 md:px-12 py-14">
+    <!-- ── Projects ─────────────────────────────────────────────────── -->
+    <section aria-labelledby="projects-title">
+      <h2 id="projects-title" class="sr-only">Projects & Research</h2>
 
-    <!-- Intro inscription -->
-    <div class="max-w-prose mb-10 scroll-reveal">
-      <p class="section-label text-xs mb-1">Projects & Research</p>
-      <p class="text-ink-muted font-body leading-relaxed">
-        A collection of projects, research, and professional work. Each entry represents sustained effort and learning — documented for reflection and reference.
-      </p>
-    </div>
-
-    <!-- ── Author's Note ─────────────────────────────────────────────── -->
-    <!-- TODO: replace # hrefs with your actual portfolio URL and LinkedIn URL -->
-    <aside
-      class="scroll-reveal my-8 border border-gold-pale rounded-sm px-7 py-6 relative"
-      style="background: rgba(234,217,184,0.28); box-shadow: inset 0 0 0 1px rgba(139,105,20,0.08);"
-      aria-label="Author's note to recruiters"
-    >
-      <!-- Ornamental corner marks -->
-      <span class="absolute top-2 left-3 font-display text-gold-light text-xs opacity-50 select-none" aria-hidden="true">✦</span>
-      <span class="absolute top-2 right-3 font-display text-gold-light text-xs opacity-50 select-none" aria-hidden="true">✦</span>
-
-      <p class="section-label text-xs mb-2 text-center tracking-[0.2em]">A Note to the Reader</p>
-
-      <p class="font-body text-sm text-ink-muted leading-relaxed text-center max-w-xl mx-auto">
-        This library is a curated collection — a space for narrative, personality, and thoughtful reflection.
-        It is <em>not</em> exhaustive. For a comprehensive, formal record of technical credentials,
-        publications, and full work history, consult the official sources:
-      </p>
-
-      <div class="flex flex-wrap justify-center gap-5 mt-5">
-        <a
-          href="https://mp0549.github.io/my-portfolio/"
-          class="font-display text-xs uppercase tracking-widest text-gold hover:text-gold-light transition-colors border border-gold-pale px-4 py-2 rounded-sm hover:border-gold transition-all"
-        >
-          View the Formal Portfolio &rarr;
-        </a>
-        <a
-          href=""
-          class="font-display text-xs uppercase tracking-widest text-gold hover:text-gold-light transition-colors border border-gold-pale px-4 py-2 rounded-sm hover:border-gold transition-all"
-        >
-          Review LinkedIn Dossier &rarr;
-        </a>
-      </div>
-    </aside>
-
-    <SectionDivider glyph="✦" />
-
-    <!-- ── Filter tabs ──────────────────────────────────────────────── -->
-    <div class="flex flex-wrap gap-0 border-b border-gold-pale mb-8 mt-8" role="tablist" aria-label="Filter projects">
-      {['Pinned', 'Research', 'Engineering', 'Community'].map((tab) => (
-        <button
-          class:list={['folder-tab', { active: tab === 'Pinned' }]}
-          data-filter={tab}
-          role="tab"
-          aria-selected={tab === 'Pinned' ? 'true' : 'false'}
-        >
-          {tab}
-        </button>
-      ))}
-    </div>
-
-    <!-- ── Expedition card grid ─────────────────────────────────────── -->
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="entries-grid">
-      {entries.map((entry, i) => (
-        <div
-          class="expedition-card"
-          data-categories={entry.categories.join(' ')}
-          style={`transition: opacity 0.25s ease; animation-delay: ${i * 0.06}s; ${!entry.categories.includes('Pinned') ? 'display: none;' : ''}`}
-        >
-          <article
-            class="parchment-card p-6 h-full flex flex-col gap-3"
-            style={`transform: rotate(${entry.rotation}deg); transition: transform 0.25s ease, box-shadow 0.25s ease;`}
+      <div class="folder-tabs" role="group" aria-label="Filter projects">
+        {filters.map(({ name, count }) => (
+          <button
+            type="button"
+            class="folder-tab"
+            data-filter={name}
+            aria-pressed={name === 'Pinned' ? 'true' : 'false'}
           >
-            <!-- Date stamp -->
-            <p class="section-label text-xs">{entry.dateRange}</p>
+            {name} <span class="folder-count">{count}</span>
+          </button>
+        ))}
+      </div>
 
-            <!-- Title -->
-            <h2 class="font-display text-base text-ink leading-snug">{entry.title}</h2>
-
-            <!-- Thin rule -->
-            <div style="height: 1px; background: linear-gradient(to right, var(--color-gold-pale), transparent); opacity: 0.7;"></div>
-
-            <!-- Description -->
-            <p class="text-ink-muted text-sm leading-relaxed flex-1 font-body">{entry.description}</p>
-
-            <!-- Tags -->
-            <div class="flex flex-wrap gap-1.5">
-              {entry.categories.includes('Pinned') && (
-                <span class="tag-pill pinned-pill" title="Pinned" aria-label="Pinned">✦</span>
-              )}
-              {entry.tags.map((tag) => <span class="tag-pill">{tag}</span>)}
-            </div>
-
-            <!-- Expand button -->
-            <button
-              class="dispatch-btn self-start font-display text-xs uppercase tracking-widest text-gold hover:text-gold-light transition-colors mt-1 cursor-pointer bg-transparent border-none p-0"
-              data-idx={i}
-            >
-              Read more &rarr;
+      <div class="entries">
+        {entries.map((entry, i) => (
+          <article
+            class="parchment-card entry"
+            data-categories={entry.categories.join(' ')}
+            style={`--rot: ${entry.rotation}deg`}
+            hidden={!entry.categories.includes('Pinned')}
+          >
+            <p class="entry-date">{entry.dateRange}</p>
+            <h3 class="entry-title">{entry.title}</h3>
+            <p class="entry-desc">{entry.description}</p>
+            <p class="entry-tags">{entry.tags.join(' · ')}</p>
+            <!-- ::after stretches this over the whole card -->
+            <button type="button" class="entry-open" data-idx={i} aria-label={`Read more: ${entry.title}`}>
+              Read more <span class="entry-arrow" aria-hidden="true">&rarr;</span>
             </button>
           </article>
-        </div>
-      ))}
-    </div>
-
-    <SectionDivider glyph="⁕" />
-
-    <!-- ── Experience (work history) ─────────────────────────────── -->
-    <section class="mt-4 max-w-2xl">
-      <p class="section-label text-xs mb-2 scroll-reveal">Work History</p>
-      <h2 class="font-display text-2xl text-ink mb-1 scroll-reveal">Where I've Worked</h2>
-      <span class="heading-rule max-w-[10rem] scroll-reveal"></span>
-
-      <div class="space-y-10 mt-6">
-        {experience.map(({ role, org, period, desc }) => (
-          <div class="flex gap-6 items-start scroll-reveal">
-            <div class="w-px self-stretch bg-gold-pale flex-shrink-0 mt-1" aria-hidden="true"></div>
-            <div class="space-y-1 pb-6">
-              <p class="section-label text-xs">{period}</p>
-              <h3 class="font-display text-base text-ink">{role}</h3>
-              <p class="text-gold font-display text-xs tracking-wide">{org}</p>
-              <ul class="mt-2 space-y-1 text-ink-muted text-sm leading-relaxed font-body">
-                {desc.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
         ))}
       </div>
     </section>
 
-  </div>
+    <!-- ── Work history + note to the reader ────────────────────────── -->
+    <div class="history-grid">
+      <section aria-labelledby="history-title">
+        <h2 id="history-title" class="history-title">Where I've Worked</h2>
 
-  <!-- Entry data island (read by modal script) -->
-  <script is:inline type="application/json" id="entries-json" set:html={JSON.stringify(entries.map(({ title, dateRange, detail, tags, links, categories }) => ({ title, dateRange, detail, tags, links, categories })))} />
+        <ol class="history">
+          {experience.map(({ role, org, period, desc }) => (
+            <li class="job">
+              <p class="job-period">{period}</p>
+              <div>
+                <h3 class="job-role">{role}</h3>
+                <p class="job-org">{org}</p>
+                <ul class="job-points">
+                  {desc.map((item) => <li>{item.replace(/^❧\s*/, '')}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-  <!-- ── Dispatch Modal ─────────────────────────────────────────────── -->
-  <div
-    id="dispatch-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-title"
-    style="display:none; position:fixed; inset:0; z-index:50; overflow-y:auto; padding:2.5rem 1.25rem;"
-  >
-    <!-- Backdrop -->
-    <div
-      id="modal-backdrop"
-      style="position:fixed; inset:0; background:rgba(20,13,5,0.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); opacity:0; transition:opacity 0.3s ease;"
-    ></div>
-
-    <!-- Panel -->
-    <div
-      id="modal-panel"
-      class="parchment-card relative max-w-3xl mx-auto my-10 overflow-hidden"
-      style="opacity:0; transform:translateY(22px) scale(0.97); transition:opacity 0.32s ease, transform 0.32s ease;"
-    >
-      <!-- Gold accent bar across the top -->
-      <div style="height:2px; background:linear-gradient(to right, transparent, var(--color-gold-pale), var(--color-gold), var(--color-gold-pale), transparent);"></div>
-
-      <div class="p-8 md:p-12">
-
-        <!-- Date + close -->
-        <div class="flex items-center justify-between mb-5">
-          <p id="modal-date" class="section-label text-xs tracking-[0.18em]"></p>
-          <button
-            id="modal-close"
-            class="font-display text-ink-muted hover:text-gold transition-colors text-base leading-none bg-transparent border-none cursor-pointer w-7 h-7 flex items-center justify-center rounded-sm hover:bg-gold/10"
-            aria-label="Close entry"
-          >✕</button>
-        </div>
-
-        <!-- Title -->
-        <h2 id="modal-title" class="font-display text-2xl md:text-3xl text-ink leading-tight"></h2>
-
-        <!-- Gold rule -->
-        <div class="my-6" style="height:1px; background:linear-gradient(to right, var(--color-gold), var(--color-gold-pale), transparent); opacity:0.6;"></div>
-
-        <!-- Two-column body -->
-        <div class="grid md:grid-cols-[10rem_1fr] gap-8 md:gap-10">
-
-          <!-- Left: meta sidebar -->
-          <div class="flex flex-col gap-6">
-
-            <!-- Links -->
-            <div id="modal-links-wrap">
-              <p class="section-label text-xs mb-2 tracking-[0.15em]">Resources</p>
-              <div id="modal-links" class="flex flex-col gap-2"></div>
-            </div>
-
-            <!-- Tags -->
-            <div>
-              <p class="section-label text-xs mb-2 tracking-[0.15em]">Filed Under</p>
-              <div id="modal-tags" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-          </div>
-
-          <!-- Right: detail -->
-          <div>
-            <p id="modal-detail" class="font-body text-sm text-ink leading-[1.9] opacity-80" style="white-space: pre-line;"></p>
-          </div>
-
-        </div>
-
-        <!-- Footer ornament -->
-        <p class="text-center mt-10 font-display text-gold opacity-30 select-none tracking-[0.5em] text-xs">✦ &nbsp; ⁕ &nbsp; ✦</p>
-
-      </div>
-
-      <!-- Subtle bottom accent bar -->
-      <div style="height:1px; background:linear-gradient(to right, transparent, var(--color-gold-pale), transparent); opacity:0.5;"></div>
+      <aside class="reader-note" aria-labelledby="reader-note-title">
+        <h2 id="reader-note-title">A Note to the Reader</h2>
+        <p>
+          This library is a curated collection — a space for narrative, personality, and thoughtful reflection.
+          It is <em>not</em> exhaustive. For a comprehensive, formal record of technical credentials,
+          publications, and full work history, consult the official sources:
+        </p>
+        <a href="https://mp0549.github.io/my-portfolio/" target="_blank" rel="noopener">View the Formal Portfolio <span aria-hidden="true">↗</span></a>
+        <a href="https://linkedin.com/in/maananpurothi" target="_blank" rel="noopener">Review LinkedIn Dossier <span aria-hidden="true">↗</span></a>
+      </aside>
     </div>
+
   </div>
 
+  <!-- Entry data island (read by the dialog script) -->
+  <script is:inline type="application/json" id="entries-json" set:html={JSON.stringify(entries.map(({ title, dateRange, detail, tags, links }) => ({ title, dateRange, detail, tags, links }))).replace(/</g, '\\u003c')} />
+
+  <!-- ── Entry dialog ───────────────────────────────────────────────── -->
+  <dialog id="entry-dialog" class="entry-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-body">
+      <button type="button" id="dialog-close" class="dialog-close" aria-label="Close entry">✕</button>
+      <p id="dialog-date" class="entry-date"></p>
+      <h2 id="dialog-title" class="dialog-title"></h2>
+      <p id="dialog-detail" class="dialog-detail"></p>
+      <div id="dialog-links" class="dialog-links"></div>
+      <p id="dialog-tags" class="entry-tags"></p>
+    </div>
+  </dialog>
 </Layout>
 
 <script>
-  // ── Entry data ────────────────────────────────────────────────────
-  type EntryLink = { label: string; href: string };
   type Entry = {
     title: string; dateRange: string; detail: string;
-    tags: string[]; links: EntryLink[]; categories: string[];
+    tags: string[]; links: { label: string; href: string }[];
   };
+  const ENTRIES: Entry[] = JSON.parse(document.getElementById('entries-json')?.textContent ?? '[]');
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-  const ENTRIES: Entry[] = [
-    ...(() => {
-      // Inline the data at build time via a data island
-      const el = document.getElementById('entries-json');
-      return el ? JSON.parse(el.textContent ?? '[]') : [];
-    })()
-  ];
+  // ── Filter tabs (kept in the URL as ?show=research, so a view can be shared) ──
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.folder-tab')];
+  const cards = document.querySelectorAll<HTMLElement>('.entry');
 
-  // ── Filter tabs ───────────────────────────────────────────────────
-  const tabs = document.querySelectorAll<HTMLButtonElement>('.folder-tab');
-  const cards = document.querySelectorAll<HTMLElement>('.expedition-card');
+  function show(filter: string) {
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.filter === filter)));
+    cards.forEach((card) => {
+      card.hidden = filter !== 'All' && !(card.dataset.categories ?? '').split(' ').includes(filter);
+    });
+  }
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      tabs.forEach((t) => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-
       const filter = tab.dataset.filter ?? 'Pinned';
-
-      cards.forEach((card) => {
-        const cats = card.dataset.categories ?? '';
-        if (cats.includes(filter)) {
-          card.style.display = '';
-          card.style.opacity = '1';
-        } else {
-          card.style.display = 'none';
-        }
-      });
+      show(filter);
+      const url = new URL(location.href);
+      if (filter === 'Pinned') url.searchParams.delete('show');
+      else url.searchParams.set('show', filter.toLowerCase());
+      history.replaceState(history.state, '', url);
     });
   });
 
-  // ── Modal ─────────────────────────────────────────────────────────
-  const modal   = document.getElementById('dispatch-modal') as HTMLElement;
-  const panel   = document.getElementById('modal-panel') as HTMLElement;
-  const backdrop = document.getElementById('modal-backdrop') as HTMLElement;
+  const wanted = new URLSearchParams(location.search).get('show')?.toLowerCase();
+  const initial = tabs.find((t) => t.dataset.filter?.toLowerCase() === wanted);
+  if (initial?.dataset.filter) show(initial.dataset.filter);
 
-  function openModal(idx: number) {
-    const entry = ENTRIES[idx];
-    if (!entry) return;
+  // ── Dialog (focus trap, Escape and focus return come with <dialog>) ──
+  const dialog = byId<HTMLDialogElement>('entry-dialog');
 
-    // Populate header
-    (document.getElementById('modal-date') as HTMLElement).textContent = entry.dateRange;
-    (document.getElementById('modal-title') as HTMLElement).textContent = entry.title;
-
-    // Populate links
-    const linksEl = document.getElementById('modal-links') as HTMLElement;
-    const linksWrap = document.getElementById('modal-links-wrap') as HTMLElement;
-    linksEl.innerHTML = '';
-    const realLinks = entry.links.filter(({ href }) => href && href !== '#');
-    realLinks.forEach(({ label, href }) => {
-      const a = document.createElement('a');
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = label + ' ↗';
-      a.className = 'font-display text-xs uppercase tracking-widest text-gold hover:text-gold-light transition-colors border border-gold-pale px-3 py-1.5 rounded-sm hover:border-gold inline-block';
-      linksEl.appendChild(a);
-    });
-    linksWrap.style.display = realLinks.length ? '' : 'none';
-
-    // Populate tags
-    const tagsEl = document.getElementById('modal-tags') as HTMLElement;
-    tagsEl.innerHTML = '';
-    if (entry.categories?.includes('Pinned')) {
-      const pin = document.createElement('span');
-      pin.textContent = '✦';
-      pin.className = 'tag-pill pinned-pill';
-      pin.title = 'Pinned';
-      pin.setAttribute('aria-label', 'Pinned');
-      tagsEl.appendChild(pin);
-    }
-    entry.tags.forEach((tag) => {
-      const span = document.createElement('span');
-      span.textContent = tag;
-      span.className = 'tag-pill';
-      tagsEl.appendChild(span);
-    });
-
-    // Populate detail
-    (document.getElementById('modal-detail') as HTMLElement).textContent = entry.detail;
-
-    // Show modal — double rAF so the transition fires after display:block
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      backdrop.style.opacity = '1';
-      panel.style.opacity = '1';
-      panel.style.transform = 'translateY(0) scale(1)';
-    }));
-    (document.getElementById('modal-close') as HTMLElement).focus();
+  function openEntry(entry: Entry) {
+    byId('dialog-date').textContent = entry.dateRange;
+    byId('dialog-title').textContent = entry.title;
+    byId('dialog-detail').textContent = entry.detail;
+    byId('dialog-tags').textContent = entry.tags.join(' · ');
+    byId('dialog-links').replaceChildren(
+      ...entry.links
+        .filter(({ href }) => href && href !== '#')
+        .map(({ label, href }) => {
+          const a = document.createElement('a');
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = `${label} ↗`;
+          return a;
+        })
+    );
+    dialog.showModal();
+    dialog.scrollTop = 0;
   }
 
-  function closeModal() {
-    backdrop.style.opacity = '0';
-    panel.style.opacity = '0';
-    panel.style.transform = 'translateY(16px) scale(0.97)';
-    panel.addEventListener('transitionend', () => {
-      modal.style.display = 'none';
-      document.body.style.overflow = '';
-    }, { once: true });
-  }
-
-  document.getElementById('modal-close')!.addEventListener('click', closeModal);
-  backdrop.addEventListener('click', closeModal);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.style.display !== 'none') closeModal();
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('.dispatch-btn').forEach((btn) => {
+  document.querySelectorAll<HTMLButtonElement>('.entry-open').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = parseInt(btn.dataset.idx ?? '0', 10);
-      openModal(idx);
+      const entry = ENTRIES[Number(btn.dataset.idx)];
+      if (entry) openEntry(entry);
     });
+  });
+  byId('dialog-close').addEventListener('click', () => dialog.close());
+  // .dialog-body fills the box, so a click on the dialog itself is the backdrop
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
   });
 </script>

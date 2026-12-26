@@ -17,10 +17,10 @@ export default {
         },
         ink: {
           DEFAULT: '#1C1208', // primary text — near-black brown
-          muted:   '#7C6A4E', // secondary / muted text
+          muted:   '#635237', // secondary / muted text
         },
         gold: {
-          DEFAULT: '#8B6914', // accent gold
+          DEFAULT: '#75560D', // accent gold
           light:   '#B8922E', // lighter gold for hover states
           pale:    '#C4A96A', // very faint gold for decorative lines
         },

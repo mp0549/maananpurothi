@@ -19,8 +19,8 @@ const howIGot      = sections.find((s) => s.id === "how-i-got-here")!;
 const whereImGoing = sections.find((s) => s.id === "where-im-going")!;
 const marginalia   = sections.find((s) => s.id === "marginalia")!;
 
-/** Split "Exploring. Learning things…" into its lead phrase and the rest. */
-function splitLead(text: string, mark: '.' | '?'): [string, string] {
+/** Split "Exploring- I love learning…" into its lead phrase and the rest. */
+function splitLead(text: string, mark: '-' | '?'): [string, string] {
   const i = text.indexOf(`${mark} `);
   return i === -1 ? ['', text] : [text.slice(0, i + 1), text.slice(i + 2)];
 }
@@ -64,7 +64,7 @@ function splitLead(text: string, mark: '.' | '?'): [string, string] {
           <h2>{whatICare.heading}</h2>
           <ul class="convictions">
             {(whatICare.items ?? []).map(({ text }) => {
-              const [lead, rest] = splitLead(text, '.');
+              const [lead, rest] = splitLead(text, '-');
               return <li>{lead && <strong>{lead}</strong>} <ProseText text={rest} /></li>;
             })}
           </ul>
@@ -102,16 +102,10 @@ function splitLead(text: string, mark: '.' | '?'): [string, string] {
           )}
         </section>
 
-        <!-- Marginalia — the non-professional half, kept deliberately lighter.
-             The scribbled asides use --font-hand so they read as margin notes. -->
+        <!-- Marginalia — the non-professional half, kept deliberately lighter. -->
         <section id={marginalia.id} class="about-section pinned-note scroll-reveal">
           <h2>{marginalia.heading}</h2>
           {(marginalia.paragraphs ?? []).map((p) => <p><ProseText text={p} /></p>)}
-          {(marginalia.notes ?? []).length > 0 && (
-            <ul class="margin-notes scroll-reveal">
-              {(marginalia.notes ?? []).map((n, i) => <li style={`--i: ${i}`}><ProseText text={n} /></li>)}
-            </ul>
-          )}
         </section>
       </div>
 

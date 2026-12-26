@@ -6,8 +6,8 @@
   "bio": "hi! I'm Maanan Purothi, a third year student at the University of Wisconsin-Madison, studying Computer Science and Statistics. I'm the president of [GDG|Google Developer Groups](https://gdg.community.dev/gdg-on-campus-university-of-wisconsin-madison-madison-united-states/), technical lead at [WAISI|Wisconsin AI Safety Initiative](https://waisi.org), and a directed study researcher at the [UW Graphics Lab|Co-authoring a paper on visualization guideline creation!].\n\nRight now I'm doing [advocacy work](https://aisafetyvolunteers.org) in California to help pass [AB 1](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280AB1) and [SB 27](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280SB27), improving [Talent Commons](https://talentcommons.org) for [Kairos](https://kairos-project.org/), and working on [BanRSI](https://banrsi.ai)'s messaging for [Nightingale](https://nightingaleai.org/).\n\nI'm also a contract Research Engineer at [SaferAI](https://www.safer-ai.org/), where I work on their Inspect eval suite and lead the build-out of their CI/CD pipelines from scratch. This past summer I contracted with [Equistamp](https://equistamp.com) on projects for [METR](https://metr.org) and [Redwood Research](https://redwoodresearch.org). If something here interests you, find me on [LinkedIn](https://linkedin.com/in/maananpurothi). I'm always happy to chat.",
   "invite": {
     "hint": "try this out",
-    "main": "I solemnly swear that I am up to something good.",
-    "sub": "— unfold the map —"
+    "main": "Check out the map!",
+    "sub": "— unfold it —"
   },
   "connect": [
     {

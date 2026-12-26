@@ -190,7 +190,7 @@ const isMap = variant === 'map';
         try { sessionStorage.removeItem('ink-pending'); } catch (_) {}
       });
 
-      /* ── Expose for non-<a> triggers (e.g. map.astro's "Mischief Managed."
+      /* ── Expose for non-<a> triggers (e.g. map.astro's "Fold the map back up"
          button and the map's SVG home-link) that want the same ink-bleed
          transition without duplicating the overlay/timing logic. ────────── */
       window.__inkTo = function (href, originX, originY) {

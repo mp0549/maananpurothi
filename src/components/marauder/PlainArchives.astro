@@ -274,8 +274,8 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
                     <path d="M1 5.5C18 3 34 6.8 52 4.6S84 3.2 99 5" />
                   </svg>
                 </span>
-                <span class="toc-leader" aria-hidden="true"></span>
-                <span class="toc-room">{d.name}</span>
+                {d.name !== d.label && <span class="toc-leader" aria-hidden="true"></span>}
+                {d.name !== d.label && <span class="toc-room">{d.name}</span>}
               </span>
               <span class="toc-desc">{d.desc}</span>
               {d.external && <span class="sr-only"> (opens in a new tab)</span>}

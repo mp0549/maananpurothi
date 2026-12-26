@@ -2,7 +2,7 @@
   {
     "id": "about",
     "label": "About me",
-    "name": "The Common Room",
+    "name": "About me",
     "desc": "Where I may be found. Background, character, ambitions.",
     "href": "/about/",
     "external": false
@@ -34,8 +34,8 @@
   {
     "id": "owlery",
     "label": "LinkedIn",
-    "name": "The Owlery",
-    "desc": "Send an owl...or connect on LinkedIn, which is marginally faster.",
+    "name": "LinkedIn",
+    "desc": "Come say hi.",
     "href": "https://linkedin.com/in/maananpurothi",
     "external": true
   },

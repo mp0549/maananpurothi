@@ -7,7 +7,7 @@
  *   /map             → the finished map, straight away
  *   (reduced motion, or animations off) → always the finished map
  *
- * "Mischief Managed." and the map's title both go home to `/`.
+ * "Fold the map back up" and the map's title both go home to `/`.
  */
 import Layout from '@/layouts/Layout.astro';
 import CursorFootprints from '@/components/marauder/CursorFootprints.astro';
@@ -80,7 +80,7 @@ const signs = places.map((place, i) => {
           href={s.href}
           target={s.external ? '_blank' : undefined}
           rel={s.external ? 'noopener' : undefined}
-          aria-label={[s.name, s.label].filter(Boolean).join(': ') + (s.external ? ' (opens in a new tab)' : '')}
+          aria-label={[...new Set([s.name, s.label])].filter(Boolean).join(': ') + (s.external ? ' (opens in a new tab)' : '')}
         >
           <rect x={s.at[0] - s.size[0]} y={s.at[1] - s.size[1]} width={s.size[0] * 2} height={s.size[1] + 50} fill="transparent" />
           <g class:list={["art", (s.scale ?? 1) < 1 && "quiet"]} transform="scale(.1)">
@@ -122,7 +122,7 @@ const signs = places.map((place, i) => {
     <div class="grain map-grain" aria-hidden="true"></div>
   </div>
 
-  <a href="/" class="mischief" data-home>Mischief Managed.</a>
+  <a href="/" class="fold-up" data-home>Fold the map back up</a>
 </Layout>
 
 <style>
@@ -178,16 +178,16 @@ const signs = places.map((place, i) => {
   #map-prints, #map-walkers { transition: opacity 900ms ease; }
 
   /* A slip of paper in the corner: the bottom centre belongs to Email. */
-  .mischief {
+  .fold-up {
     position: fixed; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 20;
     padding: 10px 16px; background: #f7edd4; color: #2a1809; border: 1.5px solid #2a1809;
     border-radius: 2px 5px 3px 6px / 5px 2px 6px 3px; rotate: -1.2deg;
     font: italic 16px/1.2 'IM Fell English', serif; text-decoration: none;
     transition: color 160ms ease, border-color 160ms ease;
   }
-  .mischief:is(:hover, :focus-visible) { color: var(--color-wax); border-color: var(--color-wax); }
-  .mischief:focus-visible { outline: 2px solid var(--color-wax); outline-offset: 2px; }
-  :global(html.unfolding) .mischief { visibility: hidden; }
+  .fold-up:is(:hover, :focus-visible) { color: var(--color-wax); border-color: var(--color-wax); }
+  .fold-up:focus-visible { outline: 2px solid var(--color-wax); outline-offset: 2px; }
+  :global(html.unfolding) .fold-up { visibility: hidden; }
 
   .route { fill: none; }
   #map-walkers { pointer-events: none; }

@@ -17,6 +17,8 @@ interface Props {
   description?: string;
   variant?: 'map' | 'interior';
   pageTitle?: string;
+  /** schema.org data for search engines */
+  jsonLd?: object;
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   description = "Personal website- A record of work and thought",
   variant = 'interior',
   pageTitle,
+  jsonLd,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com');
@@ -37,12 +40,24 @@ const isMap = variant === 'map';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Google Search ignores SVG icons; the rest come from scripts/make-favicons.mjs -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content="Maanan Purothi" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&amp;family=Cinzel+Decorative:wght@400;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&amp;family=IM+Fell+English:ital@0;1&amp;display=swap" />
     <meta name="theme-color" content={isMap ? '#F5ECD7' : '#3A2716'} />
     <title>{title}</title>
+    {jsonLd && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+    )}
     <script defer src="/_vercel/insights/script.js"></script>
 
     <MotionSetting />

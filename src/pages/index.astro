@@ -14,11 +14,38 @@
 import Layout from '@/layouts/Layout.astro';
 import CursorFootprints from '@/components/marauder/CursorFootprints.astro';
 import PlainArchives from '@/components/marauder/PlainArchives.astro';
+import hero from '@/data/hero.json';
+import { stripProse } from '@/lib/prose';
+
+const url = new URL('/', Astro.site).href;
+// "hi! I'm ..." without the greeting: the first sentence of the hero bio
+const description = stripProse(hero.bio).replace(/^hi!\s*/i, '').split(/(?<=\.)\s/)[0];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: hero.name,
+      alternateName: [hero.eyebrow, new URL(url).hostname.replace(/^www\./, '')],
+      url,
+    },
+    {
+      '@type': 'Person',
+      name: hero.name,
+      url,
+      description: stripProse(hero.bio),
+      jobTitle: hero.roles,
+      sameAs: hero.connect.filter((c) => c.external).map((c) => c.href),
+    },
+  ],
+};
 ---
 
 <Layout
-  title="The Archives"
-  description="Personal website- A record of work and thought"
+  title={`${hero.name} — The Archives`}
+  description={description}
+  jsonLd={jsonLd}
   variant="map"
 >
 <!-- Simple-first: always open on the hero. Unlock scroll before first paint

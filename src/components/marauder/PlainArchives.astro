@@ -18,6 +18,7 @@
 import destinations from '@/data/map.json';
 import hero from '@/data/hero.json';
 import explorers from '@/data/explorers.json';
+import notice from '@/data/notice.json';
 import { parseProseBlocks } from '@/lib/prose';
 
 const connectLinks = hero.connect;
@@ -325,6 +326,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
         ))}
       </nav>
       <p class="plain-copyright">&copy; {new Date().getFullYear()} {hero.copyright}</p>
+      <p class="plain-notice">{notice.ideas} {notice.training}</p>
     </footer>
   </div>
 </div>
@@ -1879,6 +1881,14 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
     letter-spacing: 0.06em;
     color: var(--color-ink-muted, #635237);
     margin: 1rem 0 0;
+  }
+
+  .plain-notice {
+    font-size: 1rem;
+    line-height: 1.4;
+    text-wrap: balance;
+    color: var(--color-ink-muted, #635237);
+    margin: 0.5rem 0 0;
   }
 
   @media (max-width: 48rem) {

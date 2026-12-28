@@ -5,6 +5,8 @@
  * between two covers: name, a stamped compass rose, contact links, and a
  * ribbon bookmark that goes back to the top on longer pages.
  */
+import notice from '@/data/notice.json';
+
 const links = [
   { href: 'https://github.com/mp0549', label: 'GitHub', external: true },
   { href: 'https://linkedin.com/in/maananpurothi', label: 'LinkedIn', external: true },
@@ -70,6 +72,8 @@ const ticks = Array.from({ length: 32 }, (_, i) => i * 11.25)
       </ul>
     </nav>
   </div>
+
+  <p class="cover-notice">{notice.ideas} {notice.training}</p>
 </footer>
 
 <style>
@@ -113,6 +117,15 @@ const ticks = Array.from({ length: 32 }, (_, i) => i * 11.25)
     margin-top: 0.3rem;
     font-size: 1rem;
     line-height: 1.4;
+    color: #c9b183;
+  }
+
+  .cover-notice {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
     color: #c9b183;
   }
 

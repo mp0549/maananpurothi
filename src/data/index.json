@@ -3,7 +3,7 @@
     {
       "label": "Biographical Notes",
       "desc": "Who I am and how I ended up doing what I do.",
-      "path": "about/",
+      "path": "about",
       "x": "17%",
       "y": "57%",
       "cardSide": "right",
@@ -12,7 +12,7 @@
     {
       "label": "Library",
       "desc": "Projects, research, and experience.",
-      "path": "codex/",
+      "path": "codex",
       "x": "76%",
       "y": "44%",
       "cardSide": "left",
@@ -21,7 +21,7 @@
     {
       "label": "The Garden",
       "desc": "Notes, half-formed ideas, and what I'm reading.",
-      "path": "garden/",
+      "path": "garden",
       "x": "27%",
       "y": "75%",
       "cardSide": "right",
@@ -30,7 +30,7 @@
     {
       "label": "The Workshop",
       "desc": "What I'm working on and thinking about right now.",
-      "path": "now/",
+      "path": "now",
       "x": "70%",
       "y": "29%",
       "cardSide": "left",

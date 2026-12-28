@@ -7,6 +7,7 @@
 import Layout from '@/layouts/Layout.astro';
 import ProseText from '@/components/ProseText.astro';
 import nowData from '@/data/now.json';
+import { stripProse } from '@/lib/prose';
 
 interface Item {
   title: string;
@@ -17,11 +18,12 @@ interface Item {
 const { lastUpdated, intro, reading } = nowData;
 /** `updated` is an optional small note under a section's heading. */
 const sections: { heading: string; updated?: string; items: Item[] }[] = nowData.sections;
+const workingOn = sections[0].items.map((i) => stripProse(i.title)).join(', ');
 ---
 
 <Layout
-  title="The Workshop — The Archives"
-  description="What I am currently building, reading, and thinking about — updated periodically."
+  title="What I'm doing now — Maanan Purothi"
+  description={`What Maanan Purothi is working on right now: ${workingOn}.`}
   variant="interior"
   pageTitle="The Workshop"
 >

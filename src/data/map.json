@@ -4,7 +4,7 @@
     "label": "About me",
     "name": "About me",
     "desc": "Where I may be found. Background, character, ambitions.",
-    "href": "/about/",
+    "href": "/about",
     "external": false
   },
   {
@@ -12,7 +12,7 @@
     "label": "Projects & experience",
     "name": "The Library",
     "desc": "Records of past expeditions: projects, research, and employment.",
-    "href": "/codex/",
+    "href": "/codex",
     "external": false
   },
   {
@@ -20,7 +20,7 @@
     "label": "Notes",
     "name": "The Greenhouses",
     "desc": "Where ideas are grown. Notes and half-finished thoughts, currently just seeds.",
-    "href": "/garden/",
+    "href": "/garden",
     "external": false
   },
   {
@@ -28,7 +28,7 @@
     "label": "What I'm doing now",
     "name": "The Workshop",
     "desc": "Current experiments. Mind the sparks.",
-    "href": "/now/",
+    "href": "/now",
     "external": false
   },
   {

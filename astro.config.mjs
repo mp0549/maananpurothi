@@ -20,6 +20,8 @@ export default defineConfig({
   adapter: vercel(),
   // site: 'https://mp0549.github.io',
   site: 'https://www.maananpurothi.com/',
+  // One address per page: /now/ redirects to /now, so Google doesn't see two.
+  trailingSlash: 'never',
 
   vite: {
     server: {
